@@ -66,6 +66,13 @@ export interface TopupPackage {
 	tokens?: number;
 }
 
+export interface BenefitFairUse {
+	limit: number;
+	used: number;
+	remaining: number;
+	applied: boolean;
+}
+
 export interface UserBenefitQuota {
 	benefitId: string;
 	code: string;
@@ -73,6 +80,7 @@ export interface UserBenefitQuota {
 	description: string | null;
 	unit: string;
 	limit: number;
+	packageLimit?: number;
 	used: number;
 	remaining: number;
 	freeLifetimeLimit: number;
@@ -83,6 +91,7 @@ export interface UserBenefitQuota {
 	creditPriceIdr: number;
 	overageCostIdr: number;
 	canUseWithCredit: boolean;
+	fairUse?: BenefitFairUse | null;
 }
 
 export interface MyBenefitsResponse {
@@ -91,9 +100,50 @@ export interface MyBenefitsResponse {
 	benefits: UserBenefitQuota[];
 }
 
+export type BenefitUsageSource =
+	| 'FREE'
+	| 'QUOTA'
+	| 'FAIR_USE'
+	| 'CREDIT'
+	| 'UNLIMITED'
+	| 'LEGACY'
+	| string;
+
+export type BenefitUsageStatus = 'CONSUMED' | 'REFUNDED' | 'LEGACY' | string;
+
+export interface BenefitUsageItem {
+	id: string;
+	benefitId: string;
+	benefitCode: string;
+	source: BenefitUsageSource;
+	status: BenefitUsageStatus;
+	quantity: number;
+	creditsCharged: number;
+	creditPriceIdr: number;
+	quotaLimit: number;
+	quotaUsed: number;
+	fairUseLimit: number | null;
+	fairUseUsed: number | null;
+	metadata: Record<string, unknown> | null;
+	createdAt: string;
+}
+
+export interface BenefitUsageResponse {
+	items: BenefitUsageItem[];
+	meta: {
+		limit: number;
+		total: number;
+	};
+}
+
 export async function getMyBenefitsApi(): Promise<MyBenefitsResponse> {
 	const response = await apiRequest('benefits/me');
 	return (await response.json()) as MyBenefitsResponse;
+}
+
+export async function getBenefitUsageApi(limit = 20): Promise<BenefitUsageResponse> {
+	const response = await apiRequest(`benefits/me/usage?limit=${limit}`);
+	return (await response.json()) as BenefitUsageResponse;
 }
 
 export interface PublicBillingPlansResponse {

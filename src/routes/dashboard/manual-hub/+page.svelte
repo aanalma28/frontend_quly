@@ -417,7 +417,7 @@
 	}
 
 	async function deleteExtractedJob(job: JobListItem) {
-		if (!job.canEdit || deletingId) return;
+		if (!job.canDelete || deletingId) return;
 		if (!window.confirm(`Hapus loker "${job.jobTitle}"? Tindakan ini tidak dapat dibatalkan.`)) {
 			return;
 		}
@@ -646,6 +646,12 @@
 					Benefit scoring belum aktif
 				</span>
 			{/if}
+			<a
+				href="/dashboard/recommendations"
+				class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50"
+			>
+				<Sparkles size={14} /> Rekomendasi
+			</a>
 			<a
 				href="/billing#kredit-kilat"
 				class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-violet-200 bg-white px-3 text-xs font-semibold text-violet-700 transition hover:bg-violet-50"
@@ -947,28 +953,32 @@
 						{/if}
 					</button>
 
-					{#if job.canEdit}
+					{#if job.canEdit || job.canDelete}
 						<div class="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-							<button
-								type="button"
-								onclick={() => openEdit(job)}
-								class="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50"
-							>
-								<Pencil size={12} /> Edit loker
-							</button>
-							<button
-								type="button"
-								onclick={() => void deleteExtractedJob(job)}
-								disabled={deletingId === job.id}
-								class="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 text-[10px] font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
-							>
-								{#if deletingId === job.id}
-									<Spinner size={12} label="Menghapus loker" />
-								{:else}
-									<Trash2 size={12} />
-								{/if}
-								Hapus
-							</button>
+							{#if job.canEdit}
+								<button
+									type="button"
+									onclick={() => openEdit(job)}
+									class="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50"
+								>
+									<Pencil size={12} /> Edit loker
+								</button>
+							{/if}
+							{#if job.canDelete}
+								<button
+									type="button"
+									onclick={() => void deleteExtractedJob(job)}
+									disabled={deletingId === job.id}
+									class="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 text-[10px] font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
+								>
+									{#if deletingId === job.id}
+										<Spinner size={12} label="Menghapus loker" />
+									{:else}
+										<Trash2 size={12} />
+									{/if}
+									Hapus
+								</button>
+							{/if}
 						</div>
 					{/if}
 				</article>

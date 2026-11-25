@@ -9,6 +9,7 @@
 		MailCheck,
 		Plug,
 		Plus,
+		Sparkles,
 		UserRound,
 		WalletCards
 	} from '@lucide/svelte';
@@ -37,6 +38,7 @@
 		{ label: 'Ringkasan', href: '/dashboard', icon: LayoutDashboard },
 		{ label: 'Lamaran otomatis', href: '/dashboard/auto-apply', icon: MailCheck },
 		{ label: 'Pusat lowongan', href: '/dashboard/manual-hub', icon: BriefcaseBusiness },
+		{ label: 'Rekomendasi loker', href: '/dashboard/recommendations', icon: Sparkles },
 		{ label: 'Psikotes', href: '/dashboard/psychotest', icon: BrainCircuit },
 		{ label: 'Profil & Ekstraksi CV', href: '/dashboard/onboarding', icon: UserRound },
 		{ label: 'Integrasi', href: '/dashboard/integrations', icon: Plug }
@@ -258,7 +260,7 @@
 		</header>
 
 		<main class="mx-auto max-w-[1440px] px-5 pb-24 pt-7 sm:px-8 sm:pt-9 md:pb-9">
-			{#if page.url.pathname === '/dashboard' || page.url.pathname === '/dashboard/onboarding' || page.url.pathname === '/dashboard/integrations'}
+			{#if page.url.pathname === '/dashboard' || page.url.pathname === '/dashboard/onboarding' || page.url.pathname === '/dashboard/integrations' || page.url.pathname === '/dashboard/job-preferences'}
 				{@render children()}
 			{:else if $onboarding.isLoadingProfile}
 				<div class="flex items-center justify-center gap-3 py-16 text-sm text-slate-500" aria-label="Memuat status akses">

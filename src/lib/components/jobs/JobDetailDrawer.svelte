@@ -197,7 +197,7 @@
 							<Pencil size={16} />
 						</button>
 					{/if}
-					{#if display.canEdit && ondelete}
+					{#if display.canDelete && ondelete}
 						<button
 							type="button"
 							onclick={ondelete}

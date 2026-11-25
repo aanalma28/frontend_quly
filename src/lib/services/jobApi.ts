@@ -52,6 +52,7 @@ export interface JobListItem {
 	isUserExtracted?: boolean;
 	isOwner?: boolean;
 	canEdit?: boolean;
+	canDelete?: boolean;
 	sourceDetail: string | null;
 	sourceUrl: string | null;
 	localImagePath: string | null;

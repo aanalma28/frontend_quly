@@ -25,12 +25,14 @@
 	import {
 		getMidtransConfigApi,
 		getMyBenefitsApi,
+		getBenefitUsageApi,
 		getPublicBillingPlansApi,
 		getSubscriptionApi,
 		listPaymentsApi,
 		subscribePackageApi,
 		subscribePlanApi,
 		topupCreditApi,
+		type BenefitUsageItem,
 		type BillingPayment,
 		type BillingSubscriptionSnapshot,
 		type MidtransConfigResponse,
@@ -70,6 +72,9 @@
 	let myBenefits = $state<MyBenefitsResponse | null>(null);
 	let benefitsLoading = $state(true);
 	let benefitsError = $state<string | null>(null);
+	let benefitUsage = $state<BenefitUsageItem[]>([]);
+	let benefitUsageLoading = $state(true);
+	let benefitUsageError = $state<string | null>(null);
 
 	let subscription = $state<BillingSubscriptionSnapshot | null>(null);
 	let subscriptionLoading = $state(true);
@@ -178,6 +183,16 @@
 		return `Reset ${formatDate(resetAt)}`;
 	}
 
+	function benefitSourceLabel(source: string): string {
+		if (source === 'FREE') return 'Gratis lifetime';
+		if (source === 'QUOTA') return 'Kuota paket';
+		if (source === 'FAIR_USE') return 'Fair use';
+		if (source === 'CREDIT') return 'Kredit';
+		if (source === 'UNLIMITED') return 'Unlimited lama';
+		if (source === 'LEGACY') return 'Legacy';
+		return source;
+	}
+
 	async function loadBenefits() {
 		benefitsLoading = true;
 		benefitsError = null;
@@ -188,6 +203,20 @@
 				error instanceof Error ? error.message : 'Kuota benefit belum dapat dimuat.';
 		} finally {
 			benefitsLoading = false;
+		}
+	}
+
+	async function loadBenefitUsage() {
+		benefitUsageLoading = true;
+		benefitUsageError = null;
+		try {
+			const response = await getBenefitUsageApi(20);
+			benefitUsage = response.items;
+		} catch (error) {
+			benefitUsageError =
+				error instanceof Error ? error.message : 'Riwayat pemakaian benefit belum dapat dimuat.';
+		} finally {
+			benefitUsageLoading = false;
 		}
 	}
 
@@ -451,6 +480,7 @@
 			if (subscriptionApplicable) {
 				void loadSubscription();
 				await loadBenefits();
+				void loadBenefitUsage();
 			} else {
 				subscriptionLoading = false;
 				benefitsLoading = false;
@@ -1007,6 +1037,29 @@
 											</div>
 										{/if}
 
+										{#if benefit.fairUse}
+											<div class="mt-2">
+												<div class="flex items-center justify-between gap-2 text-[9px] text-slate-500">
+													<span>Fair use</span>
+													<span>
+														{formatNumber(benefit.fairUse.used)} /
+														{formatNumber(benefit.fairUse.limit)}
+													</span>
+												</div>
+												<div class="mt-1 h-1 overflow-hidden rounded-full bg-slate-200">
+													<div
+														class="h-full rounded-full {benefit.fairUse.remaining <= 0 ? 'bg-rose-500' : 'bg-indigo-500'}"
+														style:width={`${Math.min(100, Math.max(0, (benefit.fairUse.used / Math.max(benefit.fairUse.limit, 1)) * 100))}%`}
+													></div>
+												</div>
+												{#if benefit.fairUse.applied}
+													<p class="mt-1 text-[9px] font-semibold text-amber-600">
+														Limit paket dipangkas oleh Fair Use.
+													</p>
+												{/if}
+											</div>
+										{/if}
+
 										{#if (benefit.freeLifetimeLimit ?? 0) > 0}
 											<p class="mt-1 text-[10px] font-semibold {freeLifetimeRemaining(benefit) > 0 ? 'text-emerald-600' : 'text-slate-400'}">
 												Gratis lifetime: {formatNumber(freeLifetimeRemaining(benefit))}/{formatNumber(benefit.freeLifetimeLimit ?? 0)}
@@ -1026,6 +1079,48 @@
 								{/each}
 							</div>
 						{/if}
+
+						<div class="mt-5 border-t border-slate-100 pt-4">
+							<div class="flex flex-wrap items-center justify-between gap-2">
+								<h4 class="text-xs font-bold text-slate-950">Riwayat pemakaian benefit</h4>
+								<button
+									type="button"
+									onclick={() => void loadBenefitUsage()}
+									disabled={benefitUsageLoading}
+									class="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 hover:underline disabled:opacity-50"
+								>
+									<RefreshCw size={11} /> Muat ulang
+								</button>
+							</div>
+							{#if benefitUsageLoading}
+								<p class="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
+									<Spinner label="Memuat riwayat benefit" /> Memuat riwayat...
+								</p>
+							{:else if benefitUsageError}
+								<p class="mt-2 text-[11px] text-rose-600">{benefitUsageError}</p>
+							{:else if benefitUsage.length === 0}
+								<p class="mt-2 text-[11px] text-slate-500">Belum ada riwayat pemakaian.</p>
+							{:else}
+								<ul class="mt-2 divide-y divide-slate-100">
+									{#each benefitUsage.slice(0, 8) as usage (usage.id)}
+										<li class="flex flex-wrap items-start justify-between gap-2 py-2 first:pt-0 last:pb-0">
+											<div class="min-w-0">
+												<p class="truncate text-[11px] font-semibold text-slate-700">{usage.benefitCode}</p>
+												<p class="mt-0.5 text-[10px] text-slate-400">
+													{benefitSourceLabel(usage.source)} · {formatDate(usage.createdAt)}
+												</p>
+											</div>
+											<div class="flex shrink-0 items-center gap-2 text-[10px]">
+												<span class="text-slate-500">{usage.quantity}×</span>
+												<span class="rounded-full px-2 py-0.5 font-semibold {usage.status === 'REFUNDED' ? 'bg-sky-50 text-sky-700' : usage.status === 'LEGACY' ? 'bg-slate-100 text-slate-500' : 'bg-slate-100 text-slate-600'}">
+													{usage.status === 'REFUNDED' ? 'Dikembalikan' : usage.status === 'LEGACY' ? 'Legacy' : 'Dipakai'}
+												</span>
+											</div>
+										</li>
+									{/each}
+								</ul>
+							{/if}
+						</div>
 					</div>
 				</div>
 			{:else}
