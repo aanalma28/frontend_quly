@@ -312,25 +312,25 @@
 		if (durationDays === null) return;
 		const sortOrder = integerValue(formSortOrder, 'Urutan tampil', 0, 1000);
 		if (sortOrder === null) return;
-		const aiTokenLimit = integerValue(formAiTokenLimit, 'Limit token AI', -1, MAX_QUOTA);
+		const aiTokenLimit = integerValue(formAiTokenLimit, 'Limit token AI', 0, MAX_QUOTA);
 		if (aiTokenLimit === null) return;
-		const cvExtractionLimit = integerValue(formCvExtraction, 'Kuota CV', -1, MAX_QUOTA);
+		const cvExtractionLimit = integerValue(formCvExtraction, 'Kuota CV', 0, MAX_QUOTA);
 		if (cvExtractionLimit === null) return;
-		const psychotestLimit = integerValue(formPsychotest, 'Kuota psikotes', -1, MAX_QUOTA);
+		const psychotestLimit = integerValue(formPsychotest, 'Kuota psikotes', 0, MAX_QUOTA);
 		if (psychotestLimit === null) return;
-		const jobScoringLimit = integerValue(formJobScoring, 'Kuota scoring', -1, MAX_QUOTA);
+		const jobScoringLimit = integerValue(formJobScoring, 'Kuota scoring', 0, MAX_QUOTA);
 		if (jobScoringLimit === null) return;
 		const externalJobExtractionLimit = integerValue(
 			formExternalJob,
 			'Kuota loker luar',
-			-1,
+			0,
 			MAX_QUOTA
 		);
 		if (externalJobExtractionLimit === null) return;
 		const emailApplicationLimit = integerValue(
 			formEmailApplications,
 			'Kuota email lamaran',
-			-1,
+			0,
 			MAX_QUOTA
 		);
 		if (emailApplicationLimit === null) return;
@@ -360,10 +360,10 @@
 			const usageLimit = Number(detail.usageLimit);
 			if (
 				!Number.isInteger(usageLimit) ||
-				usageLimit < -1 ||
+				usageLimit < 0 ||
 				usageLimit > MAX_QUOTA
 			) {
-				formError = `Kuota benefit baris ${index + 1} harus -1 atau bilangan bulat ≥ 0.`;
+				formError = `Kuota benefit baris ${index + 1} harus bilangan bulat ≥ 0.`;
 				return;
 			}
 			const detailSortOrder = Number(detail.sortOrder);
@@ -751,37 +751,43 @@
 		</div>
 
 		<div>
-			<p class="text-sm font-medium text-slate-300">Kuota fitur</p>
+			<p class="text-sm font-medium text-slate-300">Kuota fitur legacy / fallback</p>
 			<p class="mt-0.5 text-[11px] text-slate-500">
-				Isi <strong class="text-slate-300">-1</strong> untuk unlimited. Nilai
-				<strong class="text-slate-300">0</strong> dianggap belum dikonfigurasi dan memakai fallback tier saat assignment.
+				Isi dengan angka yang sama seperti detail benefit terkait. Nilai
+				<strong class="text-slate-300">0</strong> pada legacy berarti memakai fallback tier.
+				Nilai negatif tidak diperbolehkan.
 			</p>
 			<div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				<label class="block space-y-1.5 text-xs font-medium text-slate-400">
 					Kuota CV
-					<input bind:value={formCvExtraction} type="number" min="-1" class={inputClass} />
+					<input bind:value={formCvExtraction} type="number" min="0" class={inputClass} />
 				</label>
 				<label class="block space-y-1.5 text-xs font-medium text-slate-400">
 					Kuota psikotes
-					<input bind:value={formPsychotest} type="number" min="-1" class={inputClass} />
+					<input bind:value={formPsychotest} type="number" min="0" class={inputClass} />
 				</label>
 				<label class="block space-y-1.5 text-xs font-medium text-slate-400">
 					Kuota scoring
-					<input bind:value={formJobScoring} type="number" min="-1" class={inputClass} />
+					<input bind:value={formJobScoring} type="number" min="0" class={inputClass} />
 				</label>
 				<label class="block space-y-1.5 text-xs font-medium text-slate-400">
 					Kuota ekstraksi loker luar
-					<input bind:value={formExternalJob} type="number" min="-1" class={inputClass} />
+					<input bind:value={formExternalJob} type="number" min="0" class={inputClass} />
 				</label>
 				<label class="block space-y-1.5 text-xs font-medium text-slate-400">
 					Kuota email lamaran
-					<input bind:value={formEmailApplications} type="number" min="-1" class={inputClass} />
+					<input bind:value={formEmailApplications} type="number" min="0" class={inputClass} />
 				</label>
 				<label class="block space-y-1.5 text-xs font-medium text-slate-400">
-					Limit token AI
-					<input bind:value={formAiTokenLimit} type="number" min="-1" class={inputClass} />
+					Limit token AI <span class="text-slate-500">(display only)</span>
+					<input bind:value={formAiTokenLimit} type="number" min="0" class={inputClass} />
 				</label>
 			</div>
+		</div>
+
+		<div class="rounded-xl border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-[11px] leading-5 text-amber-200/90">
+			Perubahan paket tidak otomatis mengubah kuota subscriber lama. Perubahan berlaku saat
+			assign/reassign, renewal, expiry/pending package, atau update kuota user.
 		</div>
 
 		<div class="rounded-xl border border-slate-800 bg-slate-950/30 p-3">
@@ -791,8 +797,9 @@
 						<Award size={15} class="text-indigo-300" /> Benefit & kuota fleksibel
 					</p>
 					<p class="mt-0.5 text-[11px] text-slate-500">
-						Daftar ini dikirim ke backend dan menggantikan benefit paket sebelumnya. Kuota
-						<strong class="text-slate-300">-1</strong> berarti unlimited.
+						Daftar ini dikirim ke backend dan menggantikan benefit paket sebelumnya. Semua
+						kuota harus berupa angka <strong class="text-slate-300">≥ 0</strong>. Nilai
+						<strong class="text-slate-300">0</strong> berarti kuota nol, bukan unlimited.
 					</p>
 				</div>
 				<div class="flex flex-wrap gap-2">
@@ -849,7 +856,7 @@
 									Kuota
 									<input
 										type="number"
-										min="-1"
+										min="0"
 										value={detail.usageLimit}
 										oninput={(event) =>
 											updateBenefitDetail(detail.key, {

@@ -43,11 +43,6 @@
 	const canRequest = $derived(
 		Boolean(displayedBenefit) && benefitRemaining !== 0
 	);
-	const fairUsePercent = $derived(
-		displayedBenefit?.fairUse && displayedBenefit.fairUse.limit > 0
-			? Math.min(100, Math.max(0, (displayedBenefit.fairUse.used / displayedBenefit.fairUse.limit) * 100))
-			: 0
-	);
 
 	function errorText(value: unknown, fallback: string): string {
 		return value instanceof Error ? value.message : fallback;
@@ -135,10 +130,12 @@
 			}
 		} catch (error) {
 			if (error instanceof ApiError) {
-				if (error.code === 'FAIR_USE_EXHAUSTED' || error.code === 'JOB_RECOMMENDATION_QUOTA_EXHAUSTED') {
+				if (error.code === 'JOB_RECOMMENDATION_QUOTA_EXHAUSTED') {
 					requestError = `${error.message} Kuota akan tersedia lagi setelah tanggal reset.`;
 				} else if (error.code === 'JOB_RECOMMENDATION_QUOTA_NOT_CONFIGURED') {
 					requestError = 'Fitur rekomendasi belum aktif di paketmu. Hubungi admin atau pilih paket lain.';
+				} else if (error.code === 'NEGATIVE_BENEFIT_QUOTA') {
+					requestError = `${error.message} Hubungi admin untuk memperbaiki konfigurasi kuota paket.`;
 				} else if (error.status === 400) {
 					requestError = `${error.message} Lengkapi profil CV dan selesaikan psikotes terlebih dahulu.`;
 				} else {
@@ -234,20 +231,6 @@
 								Reset {resetAtLabel(benefit.resetAt)}
 							</span>
 						</div>
-						{#if benefit.fairUse}
-							<div class="mt-3">
-								<div class="flex items-center justify-between text-[10px] text-indigo-700/70">
-									<span>Fair use</span>
-									<span>{formatNumber(benefit.fairUse.used)} / {formatNumber(benefit.fairUse.limit)}</span>
-								</div>
-								<div class="mt-1 h-1.5 overflow-hidden rounded-full bg-indigo-100">
-									<div
-										class="h-full rounded-full {benefit.fairUse.remaining <= 0 ? 'bg-rose-500' : 'bg-indigo-500'}"
-										style:width={`${fairUsePercent}%`}
-									></div>
-								</div>
-							</div>
-						{/if}
 					</div>
 
 					<div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">

@@ -66,13 +66,6 @@ export interface TopupPackage {
 	tokens?: number;
 }
 
-export interface BenefitFairUse {
-	limit: number;
-	used: number;
-	remaining: number;
-	applied: boolean;
-}
-
 export interface UserBenefitQuota {
 	benefitId: string;
 	code: string;
@@ -80,7 +73,6 @@ export interface UserBenefitQuota {
 	description: string | null;
 	unit: string;
 	limit: number;
-	packageLimit?: number;
 	used: number;
 	remaining: number;
 	freeLifetimeLimit: number;
@@ -91,7 +83,6 @@ export interface UserBenefitQuota {
 	creditPriceIdr: number;
 	overageCostIdr: number;
 	canUseWithCredit: boolean;
-	fairUse?: BenefitFairUse | null;
 }
 
 export interface MyBenefitsResponse {
@@ -103,7 +94,6 @@ export interface MyBenefitsResponse {
 export type BenefitUsageSource =
 	| 'FREE'
 	| 'QUOTA'
-	| 'FAIR_USE'
 	| 'CREDIT'
 	| 'UNLIMITED'
 	| 'LEGACY'
@@ -122,8 +112,6 @@ export interface BenefitUsageItem {
 	creditPriceIdr: number;
 	quotaLimit: number;
 	quotaUsed: number;
-	fairUseLimit: number | null;
-	fairUseUsed: number | null;
 	metadata: Record<string, unknown> | null;
 	createdAt: string;
 }

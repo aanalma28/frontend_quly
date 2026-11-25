@@ -186,7 +186,6 @@
 	function benefitSourceLabel(source: string): string {
 		if (source === 'FREE') return 'Gratis lifetime';
 		if (source === 'QUOTA') return 'Kuota paket';
-		if (source === 'FAIR_USE') return 'Fair use';
 		if (source === 'CREDIT') return 'Kredit';
 		if (source === 'UNLIMITED') return 'Unlimited lama';
 		if (source === 'LEGACY') return 'Legacy';
@@ -1034,29 +1033,6 @@
 										{:else}
 											<div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-emerald-100">
 												<div class="h-full w-full rounded-full bg-emerald-500"></div>
-											</div>
-										{/if}
-
-										{#if benefit.fairUse}
-											<div class="mt-2">
-												<div class="flex items-center justify-between gap-2 text-[9px] text-slate-500">
-													<span>Fair use</span>
-													<span>
-														{formatNumber(benefit.fairUse.used)} /
-														{formatNumber(benefit.fairUse.limit)}
-													</span>
-												</div>
-												<div class="mt-1 h-1 overflow-hidden rounded-full bg-slate-200">
-													<div
-														class="h-full rounded-full {benefit.fairUse.remaining <= 0 ? 'bg-rose-500' : 'bg-indigo-500'}"
-														style:width={`${Math.min(100, Math.max(0, (benefit.fairUse.used / Math.max(benefit.fairUse.limit, 1)) * 100))}%`}
-													></div>
-												</div>
-												{#if benefit.fairUse.applied}
-													<p class="mt-1 text-[9px] font-semibold text-amber-600">
-														Limit paket dipangkas oleh Fair Use.
-													</p>
-												{/if}
 											</div>
 										{/if}
 

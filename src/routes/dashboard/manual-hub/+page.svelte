@@ -582,6 +582,8 @@
 					error.message,
 					false
 				);
+			} else if (error instanceof ApiError && error.code === 'NEGATIVE_BENEFIT_QUOTA') {
+				scoreError = `${error.message} Hubungi admin untuk memperbaiki konfigurasi kuota paket.`;
 			} else if (error instanceof ApiError && error.status === 400) {
 				scoreError = `${error.message} Lengkapi CV di Profil & Ekstraksi CV atau selesaikan psikotes terlebih dahulu.`;
 			} else {

@@ -20,7 +20,6 @@ export function benefitAccessMode(
 	if (freeLifetimeRemaining(benefit) > 0) return 'free';
 	if (isUnlimitedQuota(benefit.limit)) return 'unlimited';
 	if (benefit.remaining > 0) return 'quota';
-	if (benefit.fairUse?.remaining === 0) return 'none';
 	if (benefit.canUseWithCredit === false) return 'none';
 	if (benefit.creditCost > 0 && creditBalance >= benefit.creditCost) return 'credit';
 	return 'none';
