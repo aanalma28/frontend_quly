@@ -55,17 +55,17 @@ export async function getJobRecommendationsApi(
 	if (query.openToAnyRole !== undefined) {
 		params.set('openToAnyRole', String(query.openToAnyRole));
 	}
-	if (query.specializations?.length) {
-		params.set('specializations', query.specializations.join(','));
+	for (const specialization of query.specializations ?? []) {
+		params.append('specializations', specialization);
 	}
-	if (query.keywords?.length) {
-		params.set('keywords', query.keywords.join(','));
+	for (const keyword of query.keywords ?? []) {
+		params.append('keywords', keyword);
 	}
-	if (query.locations?.length) {
-		params.set('locations', query.locations.join(','));
+	for (const location of query.locations ?? []) {
+		params.append('locations', location);
 	}
-	if (query.workplaceTypes?.length) {
-		params.set('workplaceTypes', query.workplaceTypes.join(','));
+	for (const workplaceType of query.workplaceTypes ?? []) {
+		params.append('workplaceTypes', workplaceType);
 	}
 	if (query.education) params.set('education', query.education);
 	if (query.limit !== undefined) params.set('limit', String(query.limit));

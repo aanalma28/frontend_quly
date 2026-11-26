@@ -35,7 +35,7 @@ export async function disconnectGmailApi(): Promise<GmailStatusResponse> {
 }
 
 export interface ExtractionUsage {
-	source: 'QUOTA' | 'CREDIT' | 'UNLIMITED' | string;
+	source: 'QUOTA' | 'CREDIT' | 'UNLIMITED' | 'DEDUPLICATED' | string;
 	creditsCharged: number;
 	creditPriceIdr: number;
 	costIdr: number;
@@ -59,6 +59,7 @@ export interface ExtractedJob {
 	createdById?: string | null;
 	isOwner?: boolean;
 	canEdit?: boolean;
+	canDelete?: boolean;
 }
 
 export interface ExternalJobExtractionResult {
@@ -128,6 +129,7 @@ export interface EmailPreviewInput {
 	applicationInstructions?: string;
 	psychotestSessionId?: string;
 	crossFieldConsent?: boolean;
+	forceRegenerate?: boolean;
 }
 
 export type RoleMatchSeverity = 'NONE' | 'LOW' | 'MEDIUM' | 'HIGH' | string;
@@ -157,6 +159,9 @@ export interface EmailPreviewResponse {
 	body: string | null;
 	consentRequired?: boolean;
 	suitability?: RoleMatchSuitability | null;
+	draftId?: string | null;
+	cached?: boolean;
+	expiresAt?: string | null;
 }
 
 export interface EmailDraftPreview {
@@ -168,6 +173,9 @@ export interface EmailDraftPreview {
 	blocked?: boolean;
 	suitability?: RoleMatchSuitability | null;
 	crossFieldConsent?: boolean;
+	draftId?: string | null;
+	cached?: boolean;
+	expiresAt?: string | null;
 }
 
 export interface RoleMatchErrorItem {
@@ -212,6 +220,7 @@ export interface PrepareApplicationItem {
 	applicationInstructions?: string;
 	emailSubject?: string;
 	emailBody?: string;
+	draftId?: string;
 	crossFieldConsent?: boolean;
 }
 
@@ -329,6 +338,7 @@ export interface AutoApplyJobOption {
 	isUserExtracted?: boolean;
 	isOwner?: boolean;
 	canEdit?: boolean;
+	canDelete?: boolean;
 	matchScore?: number | null;
 	needsEmail: boolean;
 	selected: boolean;
@@ -356,6 +366,7 @@ export function bookmarkToAutoApplyOption(job: JobListItem): AutoApplyJobOption 
 		isUserExtracted: job.isUserExtracted,
 		isOwner: job.isOwner,
 		canEdit: job.canEdit,
+		canDelete: job.canDelete,
 		matchScore: job.matchScore?.score ?? null,
 		needsEmail: !recipientEmail,
 		selected: false

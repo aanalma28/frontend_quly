@@ -6,6 +6,7 @@
 		ChevronRight,
 		Link2,
 		Mail,
+		RefreshCw,
 		Send,
 		ShieldAlert,
 		Sparkles,
@@ -29,6 +30,7 @@
 		onconsent: (key: string) => void;
 		onremove: (key: string) => void;
 		onreconnect?: () => void;
+		onregenerate?: (key: string) => void;
 		onsend: () => void;
 	}
 
@@ -45,11 +47,13 @@
 		onconsent,
 		onremove,
 		onreconnect,
+		onregenerate,
 		onsend
 	}: Props = $props();
 
 	let activeKey = $state('');
 	let closeConfirmOpen = $state(false);
+	let regenerateConfirmKey = $state<string | null>(null);
 
 	const active = $derived(options.find((option) => option.key === activeKey) ?? options[0] ?? null);
 	const activePreview = $derived(active ? previews[active.key] ?? null : null);
@@ -93,7 +97,10 @@
 	});
 
 	$effect(() => {
-		if (!open) closeConfirmOpen = false;
+		if (!open) {
+			closeConfirmOpen = false;
+			regenerateConfirmKey = null;
+		}
 	});
 
 	$effect(() => {
@@ -200,6 +207,8 @@
 									<span class="mt-1 flex items-center gap-1 text-[8px] font-semibold text-amber-600"><ShieldAlert size={9} /> Perlu persetujuan</span>
 								{:else if previews[option.key]?.error}
 									<span class="mt-1 block text-[8px] font-semibold text-rose-600">Draft gagal dimuat</span>
+								{:else if previews[option.key]?.cached}
+									<span class="mt-1 block text-[8px] font-semibold text-indigo-600">Draft cache</span>
 								{:else}
 									<span class="mt-1 block text-[8px] font-semibold text-emerald-600">Draft siap</span>
 								{/if}
@@ -214,7 +223,22 @@
 									<p class="text-xs font-bold text-slate-900">{active.jobTitle}</p>
 									<p class="text-[10px] text-slate-500">{active.companyName} · {active.recipientEmail || 'Email HRD belum diisi'}</p>
 								</div>
-								<span class="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-500">1 email</span>
+								<div class="flex flex-wrap items-center gap-1.5">
+									{#if onregenerate && activePreview && !activePreview.loading && !activePreview.blocked && !activePreview.consentRequired}
+										<button
+											type="button"
+											onclick={() => (regenerateConfirmKey = active.key)}
+											disabled={sending}
+											class="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-[9px] font-semibold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-50"
+										>
+											<RefreshCw size={11} /> Generate ulang
+										</button>
+									{/if}
+									<span class="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-500">1 email</span>
+									{#if activePreview?.cached}
+										<span class="rounded-full bg-indigo-50 px-2 py-1 text-[9px] font-semibold text-indigo-600">Draft cache</span>
+									{/if}
+								</div>
 							</div>
 
 							{#if activePreview?.loading}
@@ -389,9 +413,22 @@
 	<AiWorkLeaveConfirm
 		open={closeConfirmOpen}
 		title="Keluar dari review email?"
-		description="Subjek dan body email sudah dibuat AI. Jika keluar sekarang, draft yang sudah dibuat akan hilang dan token atau kredit yang sudah terpakai tidak kembali."
+		description="Draft AI tetap tersimpan di backend, tetapi koreksi manual yang belum dikirim akan hilang. Kamu bisa membuka kembali draft dari cache saat melanjutkan."
 		confirmLabel="Keluar dari review"
 		onconfirm={confirmClose}
 		oncancel={() => (closeConfirmOpen = false)}
+	/>
+	<AiWorkLeaveConfirm
+		open={Boolean(regenerateConfirmKey)}
+		title="Generate ulang draft?"
+		description="AI akan dipanggil lagi untuk loker ini dan draft yang sedang tampil akan diganti. Gunakan hanya jika hasil sebelumnya belum sesuai."
+		confirmLabel="Generate ulang"
+		cancelLabel="Batal"
+		onconfirm={() => {
+			const key = regenerateConfirmKey;
+			regenerateConfirmKey = null;
+			if (key) onregenerate?.(key);
+		}}
+		oncancel={() => (regenerateConfirmKey = null)}
 	/>
 {/if}

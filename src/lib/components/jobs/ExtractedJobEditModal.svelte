@@ -53,6 +53,7 @@
 	let formApplicationType = $state<(typeof applicationTypes)[number]>('EMAIL');
 	let formApplicationDestination = $state('');
 	let formApplicationInstructions = $state('');
+	let initialApplicationInstructions = $state<string | null | undefined>(undefined);
 	let formExpiresAt = $state('');
 
 	$effect(() => {
@@ -78,7 +79,8 @@
 		formApplicationType =
 			(applicationTypes.find((type) => type === job.applicationType) ?? 'EMAIL');
 		formApplicationDestination = job.applicationDestination ?? '';
-		formApplicationInstructions = '';
+		initialApplicationInstructions = job.applicationInstructions;
+		formApplicationInstructions = job.applicationInstructions ?? '';
 		formExpiresAt = job.expiresAt ? job.expiresAt.slice(0, 10) : '';
 	});
 
@@ -100,6 +102,9 @@
 
 	function submit() {
 		if (saving) return;
+		const applicationInstructions = formApplicationInstructions.trim();
+		const applicationInstructionsLoaded =
+			initialApplicationInstructions !== undefined || applicationInstructions.length > 0;
 		const input: UpdateExtractedJobInput = {
 			jobTitle: formJobTitle.trim(),
 			companyName: formCompanyName.trim(),
@@ -122,7 +127,9 @@
 			subjectFormat: formSubjectFormat.trim() || null,
 			applicationType: formApplicationType,
 			applicationDestination: formApplicationDestination.trim(),
-			applicationInstructions: formApplicationInstructions.trim() || null,
+			...(applicationInstructionsLoaded
+				? { applicationInstructions: applicationInstructions || null }
+				: {}),
 			expiresAt: formExpiresAt ? new Date(`${formExpiresAt}T23:59:59`).toISOString() : null
 		};
 		onsave(input);

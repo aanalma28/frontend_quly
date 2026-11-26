@@ -381,11 +381,19 @@
 		}
 	}
 
-	function openEdit(job: JobListItem) {
+	async function openEdit(job: JobListItem) {
 		if (!job.canEdit) return;
 		editJob = job;
 		editOpen = true;
 		editError = null;
+		try {
+			const detail = await getJobApi(job.id);
+			if (editOpen && editJob?.id === detail.id) editJob = detail;
+		} catch (error) {
+			if (editOpen && editJob?.id === job.id) {
+				editError = errorText(error, 'Detail loker belum dapat dimuat.');
+			}
+		}
 	}
 
 	function closeEdit() {

@@ -19,6 +19,7 @@
 		creditBalance: number;
 		emailBenefit: UserBenefitQuota | null;
 		quotaRemaining: number;
+		uncoveredCount: number;
 		creditsRequired: number;
 		scoringKey: string | null;
 		onToggle: (key: string) => void;
@@ -36,6 +37,7 @@
 		creditBalance,
 		emailBenefit,
 		quotaRemaining,
+		uncoveredCount,
 		creditsRequired,
 		scoringKey,
 		onToggle,
@@ -62,6 +64,9 @@
 		if (!emailBenefit) return 'Benefit Email Lamaran belum aktif di paketmu.';
 		if (isUnlimitedQuota(emailBenefit.limit)) return 'Kuota email unlimited.';
 		if (creditsRequired === 0) {
+			if (uncoveredCount > 0) {
+				return 'Kuota habis dan benefit ini tidak dapat dilanjutkan dengan kredit.';
+			}
 			return `Tertutup kuota (${formatNumber(Math.max(quotaRemaining, 0))} tersisa).`;
 		}
 		return `${formatNumber(creditsRequired)} kredit akan dipakai dari saldo ${formatNumber(creditBalance)}.`;
@@ -73,7 +78,9 @@
 		<div>
 			<p class="text-[10px] font-bold uppercase tracking-[0.15em] text-indigo-600">Langkah 3</p>
 			<h2 class="mt-1 text-lg font-bold tracking-tight text-slate-950">Pilih loker yang dilamar</h2>
-			<p class="mt-1 text-xs text-slate-500">Centang satu atau beberapa loker. Setiap email lamaran memakai 1 kredit.</p>
+			<p class="mt-1 text-xs text-slate-500">
+				Centang satu atau beberapa loker. Kuota email dipakai lebih dulu; kredit hanya untuk kelebihan.
+			</p>
 		</div>
 		<div class="flex flex-wrap gap-1.5">
 			<button type="button" onclick={onextract} class="inline-flex h-8 items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-100">
@@ -101,7 +108,7 @@
 
 	<div class="flex flex-wrap items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2.5 text-[11px]">
 		<span class="font-semibold text-indigo-800">
-			{formatNumber(selectedCount)} dipilih × {formatNumber(emailBenefit?.creditCost ?? 1)} kredit
+			{formatNumber(selectedCount)} dipilih
 		</span>
 		<span class="text-indigo-700/60">·</span>
 		<span class="text-indigo-700/80">{creditCopy()}</span>

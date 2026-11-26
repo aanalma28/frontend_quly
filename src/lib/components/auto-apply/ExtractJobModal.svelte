@@ -210,7 +210,8 @@
 			sourceType: response.job?.sourceType ?? null,
 			createdById: response.job?.createdById ?? null,
 			isOwner: response.job?.isOwner,
-			canEdit: response.job?.canEdit
+			canEdit: response.job?.canEdit,
+			canDelete: response.job?.canDelete
 		};
 	}
 
@@ -239,6 +240,7 @@
 		const rejected: string[] = [];
 		let creditsCharged = 0;
 		let deduplicatedCount = 0;
+		let unchargedDeduplicatedCount = 0;
 
 		isLoading = true;
 		progress = { done: 0, total };
@@ -257,7 +259,10 @@
 				}
 				collected.push(toExtractedJob(item));
 				creditsCharged += item.usage?.creditsCharged ?? 0;
-				if (item.deduplicated) deduplicatedCount += 1;
+				if (item.deduplicated) {
+					deduplicatedCount += 1;
+					if (!item.charged) unchargedDeduplicatedCount += 1;
+				}
 			});
 
 			progress = { done: total, total };
@@ -266,9 +271,21 @@
 			result = collected[0] ?? null;
 			invalidFiles = rejected;
 			if (collected.length > 0) {
+				const usageCopy =
+					creditsCharged > 0
+						? `${creditsCharged} kredit terpakai`
+						: unchargedDeduplicatedCount === collected.length
+							? 'tanpa kuota tambahan'
+							: 'tanpa kredit tambahan';
 				const deduplicatedCopy =
-					deduplicatedCount > 0 ? ` · ${deduplicatedCount} duplikat tidak memakai kuota` : '';
-				usageMessage = `${collected.length} loker berhasil diekstrak${creditsCharged > 0 ? ` · ${creditsCharged} kredit terpakai` : ' · menggunakan kuota paket'}${deduplicatedCopy}${rejected.length > 0 ? ` · ${rejected.length} gambar gagal` : ''}.`;
+					deduplicatedCount === 0
+						? ''
+						: unchargedDeduplicatedCount === deduplicatedCount
+							? ` · ${deduplicatedCount} duplikat tidak memakai kuota`
+							: unchargedDeduplicatedCount > 0
+								? ` · ${unchargedDeduplicatedCount} duplikat tanpa kuota, ${deduplicatedCount - unchargedDeduplicatedCount} tetap memakai kuota`
+								: ` · ${deduplicatedCount} duplikat terdeteksi dan tetap memakai kuota`;
+				usageMessage = `${collected.length} loker berhasil diekstrak · ${usageCopy}${deduplicatedCopy}${rejected.length > 0 ? ` · ${rejected.length} gambar gagal` : ''}.`;
 			} else if (!error) {
 				error = 'Tidak ada gambar yang berhasil diekstrak sebagai lowongan kerja.';
 			}
@@ -368,6 +385,7 @@
 			isUserExtracted: true,
 			isOwner: result.isOwner ?? true,
 			canEdit: result.canEdit ?? true,
+			canDelete: result.canDelete ?? false,
 			needsEmail: !recipientEmail,
 			selected: true
 		});

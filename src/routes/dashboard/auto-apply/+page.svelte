@@ -130,7 +130,7 @@
 	let matchError = $state<RoleMatchErrorPayload | null>(null);
 	let matchErrorApproving = $state(false);
 	let prepareConsentJobIds = $state<string[]>([]);
-	let gmailReconnectDismissed = $state(false);
+	let gmailReconnectOpen = $state(false);
 	let gmailConnecting = $state(false);
 	let gmailReconnectError = $state<string | null>(null);
 
@@ -146,12 +146,6 @@
 							preview.blocked
 					)
 			)
-	);
-	const gmailReconnectNeeded = $derived(
-		hasPersistableDraft &&
-			!gmailLoading &&
-			gmailConnected === false &&
-			!gmailReconnectDismissed
 	);
 
 	const consentKey = $derived(consentQueue[0] ?? null);
@@ -187,9 +181,14 @@
 			? Math.max(0, selectedCount - freeCovered)
 			: Math.min(Math.max(0, selectedCount - freeCovered), quotaRemaining)
 	);
-	const creditsRequired = $derived(
-		Math.max(0, selectedCount - freeCovered - quotaCovered) *
-			(emailBenefit?.creditCost ?? 1)
+	const emailCreditCost = $derived(emailBenefit?.creditCost ?? 0);
+	const uncoveredCount = $derived(
+		Math.max(0, selectedCount - freeCovered - quotaCovered)
+	);
+	const creditsRequired = $derived(uncoveredCount * emailCreditCost);
+	const canUseCreditForOverage = $derived(
+		uncoveredCount === 0 ||
+			(emailCreditCost > 0 && emailBenefit?.canUseWithCredit !== false)
 	);
 	const allSelectedEmailsValid = $derived(
 		selectedOptions.every((option) => isEmail(option.recipientEmail))
@@ -199,7 +198,7 @@
 	);
 	const hasBenefit = $derived(Boolean(emailBenefit));
 	const canAfford = $derived(
-		hasBenefit && creditsRequired <= creditBalance
+		hasBenefit && canUseCreditForOverage && creditsRequired <= creditBalance
 	);
 	const canPrepare = $derived(
 		gmailConnected === true &&
@@ -216,7 +215,12 @@
 		if (!hasBenefit) return 'Benefit Email Lamaran belum aktif di paketmu.';
 		if (selectedCount === 0) return 'Centang minimal satu loker.';
 		if (!allSelectedEmailsValid) return `Lengkapi ${missingEmailCount} email HRD yang kosong.`;
-		if (!canAfford) return `Kredit kurang: butuh ${formatNumber(creditsRequired)} kredit, saldo ${formatNumber(creditBalance)}.`;
+		if (!canAfford) {
+			if (uncoveredCount > 0 && emailCreditCost <= 0) {
+				return 'Kuota email habis dan benefit ini tidak dapat dilanjutkan dengan kredit.';
+			}
+			return `Kredit kurang: butuh ${formatNumber(creditsRequired)} kredit, saldo ${formatNumber(creditBalance)}.`;
+		}
 		return null;
 	});
 
@@ -226,6 +230,39 @@
 
 	function errorText(error: unknown, fallback: string): string {
 		return error instanceof Error ? error.message : fallback;
+	}
+
+	function payloadNumber(error: ApiError, key: string): number | null {
+		const payload =
+			typeof error.payload === 'object' && error.payload !== null
+				? (error.payload as Record<string, unknown>)
+				: null;
+		const value = payload?.[key];
+		return typeof value === 'number' && Number.isFinite(value) && value > 0
+			? value
+			: null;
+	}
+
+	function waitLabel(seconds: number): string {
+		if (seconds < 60) return `${Math.ceil(seconds)} detik`;
+		const minutes = Math.ceil(seconds / 60);
+		if (minutes < 60) return `${minutes} menit`;
+		return `${Math.ceil(minutes / 60)} jam`;
+	}
+
+	function previewErrorMessage(error: unknown, fallback: string): string {
+		if (!(error instanceof ApiError)) return errorText(error, fallback);
+		if (error.code === 'DRAFT_RATE_LIMITED') {
+			const retryAfter = payloadNumber(error, 'retryAfterSeconds');
+			return `${error.message}${retryAfter ? ` Coba lagi dalam ${waitLabel(retryAfter)}.` : ' Silakan coba lagi nanti.'}`;
+		}
+		if (error.code === 'RATE_LIMIT_UNAVAILABLE') {
+			return `${error.message} Coba lagi beberapa saat lagi.`;
+		}
+		if (error.code === 'NEGATIVE_BENEFIT_QUOTA') {
+			return 'Konfigurasi kuota paket tidak valid. Hubungi admin sebelum membuat draft.';
+		}
+		return error.message || fallback;
 	}
 
 	function showToast(message: string, type: Toast['type'] = 'success') {
@@ -263,7 +300,6 @@
 				(key) => previews[key]?.consentRequired
 			);
 			previewOpen = true;
-			gmailReconnectDismissed = false;
 			return true;
 		} catch {
 			clearDraftStorage();
@@ -307,7 +343,7 @@
 	});
 
 	$effect(() => {
-		if (!gmailReconnectNeeded) gmailReconnectDismissed = false;
+		if (gmailConnected === true) gmailReconnectOpen = false;
 	});
 
 	async function loadGmailStatus() {
@@ -597,20 +633,29 @@
 		showToast('Loker berhasil ditambahkan ke daftar lamaran.');
 	}
 
-	function previewInput(option: AutoApplyJobOption, crossFieldConsent = false) {
+	function previewInput(
+		option: AutoApplyJobOption,
+		crossFieldConsent = false,
+		forceRegenerate = false
+	) {
+		const manualFields = {
+			jobTitle: option.jobTitle,
+			companyName: option.companyName,
+			description: option.description,
+			subjectFormat: option.subjectFormat,
+			applicationInstructions: option.applicationInstructions
+		};
 		const base = option.jobId
-			? { jobId: option.jobId }
-			: {
-					jobTitle: option.jobTitle,
-					companyName: option.companyName,
-					description: option.description,
-					subjectFormat: option.subjectFormat,
-					applicationInstructions: option.applicationInstructions
-				};
+			? {
+					jobId: option.jobId,
+					...(option.source === 'manual' ? manualFields : {})
+				}
+			: manualFields;
 		return {
 			...base,
 			...(selectedPsychotestId ? { psychotestSessionId: selectedPsychotestId } : {}),
-			...(crossFieldConsent ? { crossFieldConsent: true } : {})
+			...(crossFieldConsent ? { crossFieldConsent: true } : {}),
+			...(forceRegenerate ? { forceRegenerate: true } : {})
 		};
 	}
 
@@ -624,8 +669,89 @@
 			consentRequired: Boolean(response.consentRequired || suitability?.requiresConsent),
 			blocked: Boolean(suitability?.blocked),
 			suitability,
-			crossFieldConsent: Boolean(suitability?.crossFieldAccepted)
+			crossFieldConsent: Boolean(suitability?.crossFieldAccepted),
+			draftId: response.draftId ?? null,
+			cached: Boolean(response.cached),
+			expiresAt: response.expiresAt ?? null
 		};
+	}
+
+	function previewLoadingState(previous?: EmailDraftPreview): EmailDraftPreview {
+		return {
+			subject: previous?.subject ?? '',
+			body: previous?.body ?? '',
+			loading: true,
+			error: null,
+			consentRequired: false,
+			blocked: false,
+			suitability: previous?.suitability ?? null,
+			crossFieldConsent: previous?.crossFieldConsent,
+			draftId: null,
+			cached: false,
+			expiresAt: null
+		};
+	}
+
+	async function loadPreviews(optionsToLoad: AutoApplyJobOption[], forceRegenerate = false) {
+		const consentKeys: string[] = [];
+		await Promise.all(
+			optionsToLoad.map(async (option) => {
+				const previous = previews[option.key];
+				previews = { ...previews, [option.key]: previewLoadingState(previous) };
+				try {
+					const response = await previewEmailApi(
+						previewInput(
+							option,
+							Boolean(previous?.crossFieldConsent),
+							forceRegenerate
+						)
+					);
+					const next = previewStateFromResponse(response);
+					previews = { ...previews, [option.key]: next };
+					if (next.consentRequired) consentKeys.push(option.key);
+				} catch (error) {
+					previews = {
+						...previews,
+						[option.key]: {
+							...(previous ?? { subject: '', body: '', loading: false, error: null }),
+							loading: false,
+							error: previewErrorMessage(error, 'Draft email belum dapat dibuat.'),
+							draftId: null,
+							cached: false,
+							expiresAt: null
+						}
+					};
+				}
+			})
+		);
+		if (previewOpen) consentQueue = [...new Set(consentKeys)];
+	}
+
+	async function regeneratePreview(key: string) {
+		const option = jobOptions.find((item) => item.key === key);
+		const previous = previews[key];
+		if (!option || !previous || previous.loading || preparing) return;
+
+		previews = { ...previews, [key]: previewLoadingState(previous) };
+		try {
+			const response = await previewEmailApi(
+				previewInput(option, Boolean(previous.crossFieldConsent), true)
+			);
+			const next = previewStateFromResponse(response);
+			previews = { ...previews, [key]: next };
+			consentQueue = next.consentRequired
+				? [key, ...consentQueue.filter((item) => item !== key)]
+				: consentQueue.filter((item) => item !== key);
+		} catch (error) {
+			previews = {
+				...previews,
+				[key]: {
+					...previous,
+					loading: false,
+					error: previewErrorMessage(error, 'Draft email belum dapat dibuat ulang.')
+				}
+			};
+		}
 	}
 
 	function requestConsent(key: string) {
@@ -656,7 +782,7 @@
 				consentQueue = consentQueue.slice(1);
 			}
 		} catch (error) {
-			consentError = errorText(error, 'Draft lintas bidang belum dapat dibuat.');
+			consentError = previewErrorMessage(error, 'Draft lintas bidang belum dapat dibuat.');
 		} finally {
 			consentLoading = false;
 		}
@@ -676,7 +802,7 @@
 		consentError = null;
 		matchError = null;
 		prepareConsentJobIds = [];
-		gmailReconnectDismissed = false;
+		gmailReconnectOpen = false;
 	}
 
 	function removeBlockedOption(key: string) {
@@ -711,34 +837,8 @@
 		consentError = null;
 		matchError = null;
 		prepareConsentJobIds = [];
-		const initial: Record<string, EmailDraftPreview> = {};
-		for (const option of selectedOptions) {
-			initial[option.key] = { subject: '', body: '', loading: true, error: null };
-		}
-		previews = initial;
-
-		const consentKeys: string[] = [];
-		await Promise.all(
-			selectedOptions.map(async (option) => {
-				try {
-					const response = await previewEmailApi(previewInput(option));
-					const next = previewStateFromResponse(response);
-					previews = { ...previews, [option.key]: next };
-					if (next.consentRequired) consentKeys.push(option.key);
-				} catch (error) {
-					previews = {
-						...previews,
-						[option.key]: {
-							subject: '',
-							body: '',
-							loading: false,
-							error: errorText(error, 'Draft email belum dapat dibuat.')
-						}
-					};
-				}
-			})
-		);
-		if (previewOpen) consentQueue = consentKeys;
+		previews = {};
+		await loadPreviews(selectedOptions);
 	}
 
 	function updatePreview(key: string, field: 'subject' | 'body', value: string) {
@@ -812,7 +912,18 @@
 						Boolean(draft?.crossFieldConsent) || prepareConsentJobIds.includes(consentKey);
 					return {
 						...(option.jobId
-							? { jobId: option.jobId }
+							? {
+									jobId: option.jobId,
+									...(option.source === 'manual'
+										? {
+												jobTitle: option.jobTitle,
+												companyName: option.companyName,
+												description: option.description,
+												subjectFormat: option.subjectFormat,
+												applicationInstructions: option.applicationInstructions
+											}
+										: {})
+								}
 							: {
 									jobTitle: option.jobTitle,
 									companyName: option.companyName,
@@ -821,6 +932,7 @@
 									applicationInstructions: option.applicationInstructions
 								}),
 						recipientEmail: option.recipientEmail.trim().toLowerCase(),
+						...(draft?.draftId ? { draftId: draft.draftId } : {}),
 						...(draft?.subject.trim() ? { emailSubject: draft.subject.trim() } : {}),
 						...(draft?.body.trim() ? { emailBody: draft.body.trim() } : {}),
 						...(crossFieldConsent ? { crossFieldConsent: true } : {})
@@ -846,13 +958,32 @@
 			);
 			void loadBenefits();
 		} catch (error) {
-			const roleError = roleMatchErrorFrom(error);
-			if (roleError) {
-				matchError = roleError;
-			} else if (error instanceof ApiError && error.code === 'BENEFIT_QUOTA_EXHAUSTED') {
-				showToast(`${error.message} Top-up kredit terlebih dahulu.`, 'error');
+			if (
+				error instanceof ApiError &&
+				typeof error.code === 'string' &&
+				error.code.startsWith('DRAFT_')
+			) {
+				if (error.code === 'DRAFT_STALE' || error.code === 'DRAFT_EXPIRED') {
+					await loadPreviews(selectedOptions);
+					const failed = selectedOptions.filter((option) => previews[option.key]?.error).length;
+					showToast(
+						failed > 0
+							? `Draft lama tidak valid dan ${failed} draft gagal dimuat ulang. Periksa pesan di review sebelum mengirim.`
+							: 'Draft lama sudah tidak valid. Draft baru telah dimuat; periksa kembali sebelum mengirim.',
+						failed > 0 ? 'error' : 'info'
+					);
+				} else {
+					showToast(error.message, 'error');
+				}
 			} else {
-				showToast(errorText(error, 'Lamaran belum dapat dikirim.'), 'error');
+				const roleError = roleMatchErrorFrom(error);
+				if (roleError) {
+					matchError = roleError;
+				} else if (error instanceof ApiError && error.code === 'BENEFIT_QUOTA_EXHAUSTED') {
+					showToast(`${error.message} Top-up kredit terlebih dahulu.`, 'error');
+				} else {
+					showToast(errorText(error, 'Lamaran belum dapat dikirim.'), 'error');
+				}
 			}
 		} finally {
 			preparing = false;
@@ -905,7 +1036,8 @@
 
 	function previewCountLabel(): string {
 		if (!emailBenefit) return 'Email benefit belum aktif';
-		if (creditsRequired === 0) return 'Tertutup kuota';
+		if (uncoveredCount === 0) return 'Tertutup kuota';
+		if (emailCreditCost <= 0) return 'Kuota habis';
 		return `${formatNumber(creditsRequired)} kredit`;
 	}
 
@@ -1052,6 +1184,7 @@
 			{creditBalance}
 			{emailBenefit}
 			{quotaRemaining}
+			{uncoveredCount}
 			{creditsRequired}
 			{scoringKey}
 			onToggle={toggleOption}
@@ -1098,7 +1231,7 @@
 					{#if blockedReason}
 						<p class="flex flex-wrap items-center justify-end gap-1 text-[10px] text-amber-700">
 							<AlertTriangle size={12} /> {blockedReason}
-							{#if hasBenefit && !canAfford}
+							{#if hasBenefit && !canAfford && emailCreditCost > 0}
 								<a href="/billing#kredit-kilat" class="font-semibold underline">Top-up kredit</a>
 							{/if}
 						</p>
@@ -1112,9 +1245,12 @@
 					<Coins size={14} />
 					<span>Total terpilih: <strong>{formatNumber(selectedCount)} loker</strong></span>
 					<span>·</span>
-					<span>{formatNumber(selectedCount)} email × {formatNumber(emailBenefit?.creditCost ?? 1)} kredit</span>
 					{#if creditsRequired > 0}
-						<span>· perlu {formatNumber(creditsRequired)} kredit</span>
+						<span>perlu {formatNumber(creditsRequired)} kredit</span>
+					{:else if uncoveredCount > 0}
+						<span>kuota habis</span>
+					{:else}
+						<span>tercakup benefit</span>
 					{/if}
 				</div>
 			{/if}
@@ -1167,17 +1303,18 @@
 	onupdate={updatePreview}
 	onconsent={requestConsent}
 	onremove={removeBlockedOption}
-	onreconnect={() => void connectGmailForDraft()}
+	onreconnect={() => (gmailReconnectOpen = true)}
+	onregenerate={(key) => void regeneratePreview(key)}
 	onsend={() => void sendApplications()}
 />
 
 <GmailReconnectModal
-	open={gmailReconnectNeeded}
+	open={gmailReconnectOpen}
 	connecting={gmailConnecting}
 	error={gmailReconnectError}
 	onconnect={() => void connectGmailForDraft()}
 	onclose={() => {
-		gmailReconnectDismissed = true;
+		gmailReconnectOpen = false;
 		gmailReconnectError = null;
 	}}
 />

@@ -45,6 +45,7 @@ export interface JobListItem {
 	requirements: JobRequirements | null;
 	jobDescriptionSummary: string | null;
 	subjectFormat?: string | null;
+	applicationInstructions?: string | null;
 	applicationType: string;
 	applicationDestination: string;
 	sourceType: JobSourceType | string;
@@ -71,7 +72,6 @@ export interface JobSource {
 }
 
 export interface JobDetail extends JobListItem {
-	applicationInstructions?: string | null;
 	source?: JobSource | null;
 }
 
