@@ -633,11 +633,7 @@
 		showToast('Loker berhasil ditambahkan ke daftar lamaran.');
 	}
 
-	function previewInput(
-		option: AutoApplyJobOption,
-		crossFieldConsent = false,
-		forceRegenerate = false
-	) {
+	function previewInput(option: AutoApplyJobOption, crossFieldConsent = false) {
 		const manualFields = {
 			jobTitle: option.jobTitle,
 			companyName: option.companyName,
@@ -654,8 +650,7 @@
 		return {
 			...base,
 			...(selectedPsychotestId ? { psychotestSessionId: selectedPsychotestId } : {}),
-			...(crossFieldConsent ? { crossFieldConsent: true } : {}),
-			...(forceRegenerate ? { forceRegenerate: true } : {})
+			...(crossFieldConsent ? { crossFieldConsent: true } : {})
 		};
 	}
 
@@ -692,7 +687,7 @@
 		};
 	}
 
-	async function loadPreviews(optionsToLoad: AutoApplyJobOption[], forceRegenerate = false) {
+	async function loadPreviews(optionsToLoad: AutoApplyJobOption[]) {
 		const consentKeys: string[] = [];
 		await Promise.all(
 			optionsToLoad.map(async (option) => {
@@ -700,11 +695,7 @@
 				previews = { ...previews, [option.key]: previewLoadingState(previous) };
 				try {
 					const response = await previewEmailApi(
-						previewInput(
-							option,
-							Boolean(previous?.crossFieldConsent),
-							forceRegenerate
-						)
+						previewInput(option, Boolean(previous?.crossFieldConsent))
 					);
 					const next = previewStateFromResponse(response);
 					previews = { ...previews, [option.key]: next };
@@ -725,33 +716,6 @@
 			})
 		);
 		if (previewOpen) consentQueue = [...new Set(consentKeys)];
-	}
-
-	async function regeneratePreview(key: string) {
-		const option = jobOptions.find((item) => item.key === key);
-		const previous = previews[key];
-		if (!option || !previous || previous.loading || preparing) return;
-
-		previews = { ...previews, [key]: previewLoadingState(previous) };
-		try {
-			const response = await previewEmailApi(
-				previewInput(option, Boolean(previous.crossFieldConsent), true)
-			);
-			const next = previewStateFromResponse(response);
-			previews = { ...previews, [key]: next };
-			consentQueue = next.consentRequired
-				? [key, ...consentQueue.filter((item) => item !== key)]
-				: consentQueue.filter((item) => item !== key);
-		} catch (error) {
-			previews = {
-				...previews,
-				[key]: {
-					...previous,
-					loading: false,
-					error: previewErrorMessage(error, 'Draft email belum dapat dibuat ulang.')
-				}
-			};
-		}
 	}
 
 	function requestConsent(key: string) {
@@ -1304,7 +1268,6 @@
 	onconsent={requestConsent}
 	onremove={removeBlockedOption}
 	onreconnect={() => (gmailReconnectOpen = true)}
-	onregenerate={(key) => void regeneratePreview(key)}
 	onsend={() => void sendApplications()}
 />
 

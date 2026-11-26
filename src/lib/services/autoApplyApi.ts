@@ -129,7 +129,6 @@ export interface EmailPreviewInput {
 	applicationInstructions?: string;
 	psychotestSessionId?: string;
 	crossFieldConsent?: boolean;
-	forceRegenerate?: boolean;
 }
 
 export type RoleMatchSeverity = 'NONE' | 'LOW' | 'MEDIUM' | 'HIGH' | string;
