@@ -963,9 +963,9 @@
 						{/if}
 					</button>
 
-					{#if job.canEdit || job.canDelete}
+					{#if (job.canEdit && !job.isUserExtracted) || job.canDelete}
 						<div class="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-							{#if job.canEdit}
+							{#if job.canEdit && !job.isUserExtracted}
 								<button
 									type="button"
 									onclick={() => openEdit(job)}

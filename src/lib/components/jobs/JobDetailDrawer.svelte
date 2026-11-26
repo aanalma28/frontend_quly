@@ -187,7 +187,7 @@
 					</p>
 				</div>
 				<div class="flex shrink-0 gap-1.5">
-					{#if display.canEdit && onedit}
+					{#if display.canEdit && !display.isUserExtracted && onedit}
 						<button
 							type="button"
 							onclick={onedit}
