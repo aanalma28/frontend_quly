@@ -4,6 +4,7 @@
 		Ban,
 		ChevronLeft,
 		ChevronRight,
+		Link2,
 		Mail,
 		Send,
 		ShieldAlert,
@@ -22,10 +23,12 @@
 		sending: boolean;
 		totalCredits: number;
 		creditBalance: number;
+		gmailConnected?: boolean | null;
 		onclose: () => void;
 		onupdate: (key: string, field: 'subject' | 'body', value: string) => void;
 		onconsent: (key: string) => void;
 		onremove: (key: string) => void;
+		onreconnect?: () => void;
 		onsend: () => void;
 	}
 
@@ -36,10 +39,12 @@
 		sending,
 		totalCredits,
 		creditBalance,
+		gmailConnected = true,
 		onclose,
 		onupdate,
 		onconsent,
 		onremove,
+		onreconnect,
 		onsend
 	}: Props = $props();
 
@@ -70,6 +75,7 @@
 			return Boolean(preview?.consentRequired || preview?.blocked);
 		})
 	);
+	const gmailBlocked = $derived(gmailConnected === false);
 
 	$effect(() => {
 		if (open && options.length > 0 && !options.some((option) => option.key === activeKey)) {
@@ -350,6 +356,16 @@
 								Selesaikan persetujuan lintas bidang atau pilih loker lain sebelum mengirim.
 							</p>
 						{/if}
+						{#if gmailBlocked}
+							<p class="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-amber-600">
+								Gmail terputus. Draft tetap tersimpan.
+								{#if onreconnect}
+									<button type="button" onclick={onreconnect} class="inline-flex items-center gap-1 font-semibold underline">
+										<Link2 size={11} /> Hubungkan ulang
+									</button>
+								{/if}
+							</p>
+						{/if}
 					</div>
 					<div class="flex flex-wrap justify-end gap-2">
 						<button type="button" onclick={close} disabled={sending || loadingReviews} class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 px-4 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60">
@@ -358,11 +374,11 @@
 						<button
 							type="button"
 							onclick={onsend}
-							disabled={sending || loadingReviews || hasConsentOrBlocked || options.length === 0}
+							disabled={sending || loadingReviews || hasConsentOrBlocked || gmailBlocked || options.length === 0}
 							class="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
 						>
 							{#if sending}<Spinner label="Mengirim lamaran" />{:else}<Send size={15} />{/if}
-							Kirim Lamaran Otomatis
+							{gmailBlocked ? 'Hubungkan Gmail untuk mengirim' : 'Kirim Lamaran Otomatis'}
 						</button>
 					</div>
 				</div>

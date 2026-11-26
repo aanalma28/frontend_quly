@@ -300,7 +300,7 @@
 		}
 
 		const jobId = result.jobId ?? result.id ?? undefined;
-		if (jobId) {
+		if (jobId && result.canEdit) {
 			const workplaceType =
 				result.workplaceType === 'REMOTE' ||
 				result.workplaceType === 'WFO' ||
@@ -342,12 +342,11 @@
 						: {}),
 					applicationInstructions: result.applicationInstructions?.trim() || null
 				});
-			} catch (error) {
-				formError =
-					error instanceof Error
-						? error.message
-						: 'Perubahan data loker belum dapat disimpan.';
-				return;
+			} catch {
+				// Katalog bisa saja sudah dikunci. Lamaran tetap memakai data lokal yang
+				// sudah dikoreksi user.
+				usageMessage =
+					'Koreksi tidak disimpan ke katalog, tetapi data yang terlihat di form tetap dipakai untuk lamaran ini.';
 			}
 		}
 
@@ -570,6 +569,11 @@
 							AI bisa salah membaca poster atau teks. Periksa ulang <strong>email HRD, perusahaan, posisi, format subjek, dan deskripsi</strong>. Subjek dan body email final tetap harus ditinjau sebelum dikirim.
 						</span>
 					</div>
+					<p class="text-[10px] leading-5 text-slate-500">
+						Data loker hasil ekstraksi dipakai bersama untuk katalog. Jika data katalog sudah
+						dikunci, koreksi yang kamu lakukan di form ini hanya dipakai untuk lamaran ini dan
+						tidak mengubah data katalog.
+					</p>
 					{#if usageMessage}
 						<p class="text-[10px] text-slate-500">{usageMessage}</p>
 					{/if}

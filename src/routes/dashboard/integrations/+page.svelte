@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ArrowLeft, CheckCircle2, Plug, ShieldCheck } from '@lucide/svelte';
 	import GmailIntegrationCard from '#lib/components/auto-apply/GmailIntegrationCard.svelte';
@@ -18,6 +19,8 @@
 	let error = $state<string | null>(null);
 	let notice = $state<string | null>(null);
 
+	const GMAIL_RESUME_KEY = 'quly:auto-apply:resume-after-gmail';
+	const DRAFT_STORAGE_KEY = 'quly:auto-apply:draft:v1';
 	const queryStatus = $derived(page.url.searchParams.get('gmail'));
 	const userEmail = $derived($auth.user?.email ?? '');
 
@@ -28,6 +31,17 @@
 			const status = await getGmailStatusApi();
 			gmailConnected = status.connected;
 			if (queryStatus === 'connected' && status.connected) {
+				if (
+					typeof sessionStorage !== 'undefined' &&
+					sessionStorage.getItem(GMAIL_RESUME_KEY) === '1'
+				) {
+					const hasDraft = Boolean(sessionStorage.getItem(DRAFT_STORAGE_KEY));
+					sessionStorage.removeItem(GMAIL_RESUME_KEY);
+					if (hasDraft) {
+						await goto('/dashboard/auto-apply');
+						return;
+					}
+				}
 				notice = 'Gmail berhasil terhubung. Auto-Apply siap digunakan.';
 			} else if (queryStatus === 'error') {
 				notice = null;

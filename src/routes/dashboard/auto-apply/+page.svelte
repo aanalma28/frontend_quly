@@ -17,12 +17,14 @@
 	import AutoApplyJobDetailModal from '#lib/components/auto-apply/AutoApplyJobDetailModal.svelte';
 	import DocumentSetup from '#lib/components/auto-apply/DocumentSetup.svelte';
 	import EmailPreviewDrawer from '#lib/components/auto-apply/EmailPreviewDrawer.svelte';
+	import GmailReconnectModal from '#lib/components/auto-apply/GmailReconnectModal.svelte';
 	import RoleMatchConsentModal from '#lib/components/auto-apply/RoleMatchConsentModal.svelte';
 	import RoleMatchErrorModal from '#lib/components/auto-apply/RoleMatchErrorModal.svelte';
 	import ExtractJobModal from '#lib/components/auto-apply/ExtractJobModal.svelte';
 	import JobChecklist from '#lib/components/auto-apply/JobChecklist.svelte';
 	import {
 		bookmarkToAutoApplyOption,
+		getGmailConnectUrlApi,
 		getGmailStatusApi,
 		listAutoApplyApplicationsApi,
 		prepareAutoApplyApi,
@@ -64,6 +66,20 @@
 
 	type Tab = 'prepare' | 'history';
 	type Toast = { type: 'success' | 'error' | 'info'; message: string };
+
+	const DRAFT_STORAGE_KEY = 'quly:auto-apply:draft:v1';
+	const GMAIL_RESUME_KEY = 'quly:auto-apply:resume-after-gmail';
+
+	interface PersistedAutoApplyDraft {
+		version: 1;
+		savedAt: string;
+		selectedCvId: string;
+		selectedPsychotestId: string;
+		jobOptions: AutoApplyJobOption[];
+		previews: Record<string, EmailDraftPreview>;
+		previewOpen: boolean;
+		consentQueue: string[];
+	}
 
 	let activeTab = $state<Tab>('prepare');
 	let toast = $state<Toast | null>(null);
@@ -114,6 +130,29 @@
 	let matchError = $state<RoleMatchErrorPayload | null>(null);
 	let matchErrorApproving = $state(false);
 	let prepareConsentJobIds = $state<string[]>([]);
+	let gmailReconnectDismissed = $state(false);
+	let gmailConnecting = $state(false);
+	let gmailReconnectError = $state<string | null>(null);
+
+	const hasPersistableDraft = $derived(
+		previewOpen &&
+			Object.values(previews).some(
+				(preview) =>
+					!preview.loading &&
+					Boolean(
+						preview.subject.trim() ||
+							preview.body.trim() ||
+							preview.consentRequired ||
+							preview.blocked
+					)
+			)
+	);
+	const gmailReconnectNeeded = $derived(
+		hasPersistableDraft &&
+			!gmailLoading &&
+			gmailConnected === false &&
+			!gmailReconnectDismissed
+	);
 
 	const consentKey = $derived(consentQueue[0] ?? null);
 	const consentOption = $derived(
@@ -194,6 +233,82 @@
 		if (toastTimer) clearTimeout(toastTimer);
 		toastTimer = setTimeout(() => (toast = null), 5000);
 	}
+
+	function clearDraftStorage() {
+		if (typeof sessionStorage !== 'undefined') {
+			sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+		}
+	}
+
+	function restoreDraft(): boolean {
+		if (typeof sessionStorage === 'undefined') return false;
+		const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+		if (!raw) return false;
+		try {
+			const saved = JSON.parse(raw) as PersistedAutoApplyDraft;
+			if (saved.version !== 1 || !saved.previewOpen) {
+				clearDraftStorage();
+				return false;
+			}
+			selectedCvId = saved.selectedCvId || selectedCvId;
+			selectedPsychotestId = saved.selectedPsychotestId || selectedPsychotestId;
+			jobOptions = Array.isArray(saved.jobOptions) ? saved.jobOptions : [];
+			previews = Object.fromEntries(
+				Object.entries(saved.previews ?? {}).map(([key, preview]) => [
+					key,
+					{ ...preview, loading: false }
+				])
+			);
+			consentQueue = (saved.consentQueue ?? []).filter(
+				(key) => previews[key]?.consentRequired
+			);
+			previewOpen = true;
+			gmailReconnectDismissed = false;
+			return true;
+		} catch {
+			clearDraftStorage();
+			return false;
+		}
+	}
+
+	async function connectGmailForDraft() {
+		if (gmailConnecting) return;
+		gmailConnecting = true;
+		gmailReconnectError = null;
+		try {
+			const response = await getGmailConnectUrlApi();
+			if (typeof sessionStorage !== 'undefined') {
+				sessionStorage.setItem(GMAIL_RESUME_KEY, '1');
+			}
+			window.location.assign(response.authUrl);
+		} catch (error) {
+			gmailReconnectError = errorText(error, 'Koneksi Gmail belum dapat dibuka.');
+			gmailConnecting = false;
+		}
+	}
+
+	$effect(() => {
+		if (typeof sessionStorage === 'undefined' || !hasPersistableDraft) return;
+		const payload: PersistedAutoApplyDraft = {
+			version: 1,
+			savedAt: new Date().toISOString(),
+			selectedCvId,
+			selectedPsychotestId,
+			jobOptions,
+			previews,
+			previewOpen,
+			consentQueue
+		};
+		try {
+			sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+		} catch {
+			// Draft persistence is best-effort; keep the in-memory draft usable.
+		}
+	});
+
+	$effect(() => {
+		if (!gmailReconnectNeeded) gmailReconnectDismissed = false;
+	});
 
 	async function loadGmailStatus() {
 		gmailLoading = true;
@@ -555,11 +670,13 @@
 
 	function closePreview() {
 		if (preparing || consentLoading) return;
+		clearDraftStorage();
 		previewOpen = false;
 		consentQueue = [];
 		consentError = null;
 		matchError = null;
 		prepareConsentJobIds = [];
+		gmailReconnectDismissed = false;
 	}
 
 	function removeBlockedOption(key: string) {
@@ -711,6 +828,7 @@
 				})
 			});
 
+			clearDraftStorage();
 			previewOpen = false;
 			consentQueue = [];
 			prepareConsentJobIds = [];
@@ -794,6 +912,7 @@
 	onMount(() => {
 		const params = new URLSearchParams(window.location.search);
 		if (params.get('tab') === 'history') activeTab = 'history';
+		if (restoreDraft()) activeTab = 'prepare';
 
 		void Promise.all([
 			loadGmailStatus(),
@@ -1043,11 +1162,24 @@
 	sending={preparing}
 	totalCredits={creditsRequired}
 	{creditBalance}
+	gmailConnected={gmailConnected}
 	onclose={closePreview}
 	onupdate={updatePreview}
 	onconsent={requestConsent}
 	onremove={removeBlockedOption}
+	onreconnect={() => void connectGmailForDraft()}
 	onsend={() => void sendApplications()}
+/>
+
+<GmailReconnectModal
+	open={gmailReconnectNeeded}
+	connecting={gmailConnecting}
+	error={gmailReconnectError}
+	onconnect={() => void connectGmailForDraft()}
+	onclose={() => {
+		gmailReconnectDismissed = true;
+		gmailReconnectError = null;
+	}}
 />
 
 <RoleMatchConsentModal
