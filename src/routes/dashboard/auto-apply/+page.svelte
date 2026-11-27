@@ -129,7 +129,6 @@
 	let consentError = $state<string | null>(null);
 	let matchError = $state<RoleMatchErrorPayload | null>(null);
 	let matchErrorApproving = $state(false);
-	let prepareConsentJobIds = $state<string[]>([]);
 	let gmailReconnectOpen = $state(false);
 	let gmailConnecting = $state(false);
 	let gmailReconnectError = $state<string | null>(null);
@@ -654,17 +653,24 @@
 		};
 	}
 
-	function previewStateFromResponse(response: EmailPreviewResponse): EmailDraftPreview {
+	function previewStateFromResponse(
+		response: EmailPreviewResponse,
+		consentAccepted = false
+	): EmailDraftPreview {
 		const suitability = response.suitability ?? null;
+		const hasBody = Boolean(response.subject?.trim() && response.body?.trim());
 		return {
 			subject: response.subject ?? '',
 			body: response.body ?? '',
 			loading: false,
 			error: null,
-			consentRequired: Boolean(response.consentRequired || suitability?.requiresConsent),
+			consentRequired:
+				!hasBody &&
+				(Boolean(response.consentRequired) || Boolean(suitability?.requiresConsent)),
 			blocked: Boolean(suitability?.blocked),
 			suitability,
-			crossFieldConsent: Boolean(suitability?.crossFieldAccepted),
+			crossFieldConsent:
+				consentAccepted || Boolean(suitability?.crossFieldAccepted),
 			draftId: response.draftId ?? null,
 			cached: Boolean(response.cached),
 			expiresAt: response.expiresAt ?? null
@@ -697,7 +703,10 @@
 					const response = await previewEmailApi(
 						previewInput(option, Boolean(previous?.crossFieldConsent))
 					);
-					const next = previewStateFromResponse(response);
+					const next = previewStateFromResponse(
+						response,
+						Boolean(previous?.crossFieldConsent)
+					);
 					previews = { ...previews, [option.key]: next };
 					if (next.consentRequired) consentKeys.push(option.key);
 				} catch (error) {
@@ -737,7 +746,7 @@
 		consentError = null;
 		try {
 			const response = await previewEmailApi(previewInput(option, true));
-			const next = previewStateFromResponse(response);
+			const next = previewStateFromResponse(response, true);
 			previews = { ...previews, [key]: next };
 			if (next.consentRequired) {
 				consentError =
@@ -765,7 +774,6 @@
 		consentQueue = [];
 		consentError = null;
 		matchError = null;
-		prepareConsentJobIds = [];
 		gmailReconnectOpen = false;
 	}
 
@@ -782,7 +790,6 @@
 		delete nextPreviews[key];
 		previews = nextPreviews;
 		consentQueue = consentQueue.filter((item) => item !== key);
-		prepareConsentJobIds = prepareConsentJobIds.filter((item) => item !== key);
 		showToast(
 			`${option.jobTitle} dikeluarkan dari daftar lamaran. Kamu bisa melanjutkan loker lain.`,
 			'info'
@@ -800,7 +807,6 @@
 		consentQueue = [];
 		consentError = null;
 		matchError = null;
-		prepareConsentJobIds = [];
 		previews = {};
 		await loadPreviews(selectedOptions);
 	}
@@ -834,34 +840,25 @@
 			return;
 		}
 
-		const keys = (matchError.items ?? [])
-			.map((item) => {
-				const option = selectedOptions.find((candidate) =>
-					item.jobId
-						? candidate.jobId === item.jobId
-						: candidate.jobTitle === item.jobTitle &&
-							candidate.companyName === item.companyName
-				);
-				return option?.jobId ?? option?.key;
-			})
-			.filter((value): value is string => Boolean(value));
-
-		if (keys.length === 0) {
-			showToast('Item yang memerlukan persetujuan tidak ditemukan. Periksa pilihan loker.', 'error');
-			return;
-		}
-
-		prepareConsentJobIds = [...new Set([...prepareConsentJobIds, ...keys])];
+		previews = Object.fromEntries(
+			Object.entries(previews).map(([key, preview]) => [
+				key,
+				{ ...preview, crossFieldConsent: true }
+			])
+		);
 		matchError = null;
 		matchErrorApproving = true;
 		try {
-			await sendApplications();
+			// User sudah menyetujui peringatan lintas bidang untuk batch ini.
+			// Kirim consent untuk semua item terpilih; backend hanya memakainya
+			// pada item yang memang lintas bidang.
+			await sendApplications(true);
 		} finally {
 			matchErrorApproving = false;
 		}
 	}
 
-	async function sendApplications() {
+	async function sendApplications(consentAll = false) {
 		if (!canPrepare || preparing) return;
 		preparing = true;
 		matchError = null;
@@ -871,9 +868,7 @@
 				...(selectedPsychotestId ? { psychotestSessionId: selectedPsychotestId } : {}),
 				items: selectedOptions.map((option) => {
 					const draft = previews[option.key];
-					const consentKey = option.jobId ?? option.key;
-					const crossFieldConsent =
-						Boolean(draft?.crossFieldConsent) || prepareConsentJobIds.includes(consentKey);
+					const crossFieldConsent = consentAll || Boolean(draft?.crossFieldConsent);
 					return {
 						...(option.jobId
 							? {
@@ -907,7 +902,6 @@
 			clearDraftStorage();
 			previewOpen = false;
 			consentQueue = [];
-			prepareConsentJobIds = [];
 			activeTab = 'history';
 			applicationsPage = 1;
 			clearSelection();
@@ -942,7 +936,17 @@
 			} else {
 				const roleError = roleMatchErrorFrom(error);
 				if (roleError) {
-					matchError = roleError;
+					if (
+						consentAll &&
+						roleError.code === 'CROSS_FIELD_CONSENT_REQUIRED'
+					) {
+						showToast(
+							'Persetujuan sudah dikirim, tetapi backend masih meminta persetujuan. Tutup lalu buka ulang draft untuk mencoba lagi.',
+							'error'
+						);
+					} else {
+						matchError = roleError;
+					}
 				} else if (error instanceof ApiError && error.code === 'BENEFIT_QUOTA_EXHAUSTED') {
 					showToast(`${error.message} Top-up kredit terlebih dahulu.`, 'error');
 				} else {
