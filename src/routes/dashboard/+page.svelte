@@ -202,8 +202,8 @@
 				<Sparkles size={20} />
 			</span>
 			<span class="min-w-0 flex-1">
-				<span class="block text-sm font-semibold text-slate-900">Tes psikotes</span>
-				<span class="mt-1 block text-xs text-slate-500">Ikuti sesi resmi dan unduh laporan AI.</span>
+				<span class="block text-sm font-semibold text-slate-900">Tes psikotes (opsional)</span>
+				<span class="mt-1 block text-xs text-slate-500">Ikuti sesi resmi dan unduh laporan AI jika dibutuhkan.</span>
 			</span>
 			<ArrowRight size={17} class="text-slate-400" />
 		</a>

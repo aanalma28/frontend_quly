@@ -71,13 +71,13 @@
 <div class="space-y-7">
 	<header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 		<div>
-			<p class="text-sm font-semibold text-indigo-600">Psikotes</p>
+			<p class="text-sm font-semibold text-indigo-600">Psikotes · Opsional</p>
 			<h1 class="mt-1 text-3xl font-semibold tracking-tight text-slate-950">
 				Ukur potensi dirimu
 			</h1>
 			<p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-				Satu sesi tes mencakup seluruh paket psikotes. Setelah semua paket selesai, kamu bisa
-				membuat laporan resmi dan analisis AI.
+				Tes ini opsional. Jika ingin mengikuti, satu sesi mencakup seluruh paket psikotes.
+				Setelah semua paket selesai, kamu bisa membuat laporan resmi dan analisis AI.
 			</p>
 		</div>
 		<a
