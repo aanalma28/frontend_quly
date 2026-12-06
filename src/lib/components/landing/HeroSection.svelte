@@ -7,6 +7,7 @@
 		Mail,
 		Sparkles
 	} from '@lucide/svelte';
+	import { trackCtaClick } from '#lib/utils/analytics.js';
 
 	const opportunities = [
 		{ company: 'Nusa Teknologi', role: 'Frontend Developer', match: '92%', initials: 'N', tone: 'blue' },
@@ -30,7 +31,16 @@
 			otomatis tanpa ribet.
 		</p>
 		<div class="hero-actions">
-			<a class="button" href="/auth/register">
+			<a
+				class="button"
+				href="/auth/register"
+				onclick={() =>
+					trackCtaClick({
+						cta_name: 'start_free',
+						cta_location: 'hero',
+						destination: '/auth/register'
+					})}
+			>
 				Mulai cari kerja lebih cepat <ArrowRight size={17} />
 			</a>
 			<a class="text-link" href="#fitur">Kenali fiturnya <ArrowDown size={15} /></a>

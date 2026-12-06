@@ -2,6 +2,7 @@
 	import { ArrowRight, Menu, X } from '@lucide/svelte';
 	import QulyLogo from '#lib/components/ui/QulyLogo.svelte';
 	import LogoutConfirmModal from '#lib/components/auth/LogoutConfirmModal.svelte';
+	import { trackCtaClick } from '#lib/utils/analytics.js';
 	import { auth, logout } from '#lib/stores/auth.js';
 
 	let menuOpen = $state(false);
@@ -10,6 +11,14 @@
 
 	function closeMenu() {
 		menuOpen = false;
+	}
+
+	function trackPricingNav(location: string) {
+		trackCtaClick({
+			cta_name: 'view_pricing',
+			cta_location: location,
+			destination: '#harga'
+		});
 	}
 
 	function openLogoutConfirm() {
@@ -49,7 +58,7 @@
 		<div class="nav-links">
 			<a href="#fitur">Fitur</a>
 			<a href="#cara-kerja">Cara kerja</a>
-			<a href="#harga">Harga</a>
+			<a href="#harga" onclick={() => trackPricingNav('navbar_desktop')}>Harga</a>
 		</div>
 
 		<div class="nav-actions">
@@ -67,7 +76,16 @@
 				</a>
 			{:else}
 				<a class="login-link" href="/auth/login">Masuk</a>
-				<a class="button button-small" href="/auth/register">
+				<a
+					class="button button-small"
+					href="/auth/register"
+					onclick={() =>
+						trackCtaClick({
+							cta_name: 'start_free',
+							cta_location: 'navbar',
+							destination: '/auth/register'
+						})}
+				>
 					Mulai gratis <ArrowRight size={15} />
 				</a>
 			{/if}
@@ -92,7 +110,13 @@
 		<nav id="landing-mobile-menu" class="nav-mobile" aria-label="Navigasi mobile">
 			<a href="#fitur" onclick={closeMenu}>Fitur</a>
 			<a href="#cara-kerja" onclick={closeMenu}>Cara kerja</a>
-			<a href="#harga" onclick={closeMenu}>Harga</a>
+			<a
+				href="#harga"
+				onclick={() => {
+					trackPricingNav('navbar_mobile');
+					closeMenu();
+				}}>Harga</a
+			>
 			{#if $auth.isAuthenticated}
 				<a href="/dashboard" onclick={closeMenu}>Dashboard</a>
 			{:else}

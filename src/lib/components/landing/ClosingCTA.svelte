@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ArrowRight, Sparkles } from '@lucide/svelte';
+	import { trackCtaClick } from '#lib/utils/analytics.js';
 	import { reveal } from './reveal.js';
 </script>
 
@@ -13,7 +14,16 @@
 			Mulai gratis, temukan lowongan yang relevan, dan biarkan Quly membantu proses
 			lamaran kerjamu lebih cepat.
 		</p>
-		<a class="button button-light" href="/auth/register">
+		<a
+			class="button button-light"
+			href="/auth/register"
+			onclick={() =>
+				trackCtaClick({
+					cta_name: 'create_free_account',
+					cta_location: 'closing',
+					destination: '/auth/register'
+				})}
+		>
 			Buat akun gratis <ArrowRight size={16} />
 		</a>
 	</div>

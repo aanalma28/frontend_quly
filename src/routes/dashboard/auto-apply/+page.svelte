@@ -63,6 +63,7 @@
 	import { ApiError } from '#lib/utils/api.js';
 	import { freeLifetimeRemaining } from '#lib/utils/benefitAccess.js';
 	import { formatNumber, isUnlimitedQuota } from '#lib/utils/billing.js';
+	import { trackFeatureUsed } from '#lib/utils/analytics.js';
 
 	type Tab = 'prepare' | 'history';
 	type Toast = { type: 'success' | 'error' | 'info'; message: string };
@@ -908,6 +909,10 @@
 			await loadApplications(1);
 			const queued = response.queued ?? response.items.filter((item) => item.status === 'PENDING').length;
 			const failed = response.items.filter((item) => item.status === 'FAILED').length;
+			trackFeatureUsed('auto_apply_email', {
+				queued_count: queued,
+				failed_count: failed
+			});
 			showToast(
 				failed > 0
 					? `${queued} lamaran masuk antrean, ${failed} gagal dimasukkan. Periksa riwayat.`

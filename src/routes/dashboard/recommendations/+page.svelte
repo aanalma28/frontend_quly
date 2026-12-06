@@ -20,6 +20,7 @@
 	} from '#lib/services/jobRecommendationApi.js';
 	import { ApiError } from '#lib/utils/api.js';
 	import { isUnlimitedQuota, formatNumber } from '#lib/utils/billing.js';
+	import { trackFeatureUsed } from '#lib/utils/analytics.js';
 
 	const limitOptions = [5, 10, 20, 50];
 
@@ -119,6 +120,10 @@
 			const response = await getJobRecommendationsApi({ limit });
 			items = response.items;
 			meta = response.meta;
+			trackFeatureUsed('job_recommendation', {
+				results_count: response.items.length,
+				cached_count: response.meta.cachedCount
+			});
 			await loadBenefits();
 			if (response.items.length < response.meta.requested) {
 				notice =

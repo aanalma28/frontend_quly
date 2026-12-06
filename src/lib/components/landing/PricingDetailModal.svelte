@@ -7,6 +7,7 @@
 		formatRupiah,
 		quotaLabel
 	} from '#lib/utils/billing.js';
+	import { trackSelectItem } from '#lib/utils/analytics.js';
 
 	interface Props {
 		plan: PublicBillingPlan | null;
@@ -26,6 +27,20 @@
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (plan && event.key === 'Escape') onclose();
+	}
+
+	function trackSelect() {
+		if (!plan) return;
+		trackSelectItem({
+			item_list_id: 'pricing_detail',
+			item_list_name: 'Pricing detail',
+			item: {
+				item_id: plan.id,
+				item_name: plan.name,
+				item_category: plan.tier,
+				price: plan.priceIdr
+			}
+		});
 	}
 </script>
 
@@ -113,7 +128,14 @@
 				{/if}
 			</div>
 
-			<a class="pricing-detail-cta" href="/billing#paket" onclick={onclose}>
+			<a
+				class="pricing-detail-cta"
+				href="/billing#paket"
+				onclick={() => {
+					trackSelect();
+					onclose();
+				}}
+			>
 				{plan.buttonLabel ?? 'Pilih Paket Ini'} <ArrowRight size={15} />
 			</a>
 		</div>

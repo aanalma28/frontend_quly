@@ -27,6 +27,10 @@
 		clearPendingPaymentId,
 		getPendingPaymentId
 	} from '#lib/utils/midtrans.js';
+	import {
+		trackPurchaseOnce,
+		type AnalyticsItem
+	} from '#lib/utils/analytics.js';
 	import { formatDateShort } from '#lib/components/superadmin/format.js';
 	import { formatRupiah } from '#lib/utils/billing.js';
 
@@ -74,6 +78,41 @@
 		return ['PAID', 'FAILED', 'EXPIRED', 'CANCELLED', 'REFUNDED'].includes(status);
 	}
 
+	function purchaseItem(payment: BillingPayment): AnalyticsItem {
+		if (payment.package) {
+			return {
+				item_id: payment.package.id,
+				item_name: payment.package.name,
+				item_category: payment.package.tier,
+				price: payment.amountIdr
+			};
+		}
+		if (payment.topupPackage) {
+			return {
+				item_id: payment.topupPackage.id,
+				item_name: payment.topupPackage.name,
+				item_category: 'CREDIT_TOPUP',
+				price: payment.amountIdr
+			};
+		}
+		return {
+			item_id: payment.orderId,
+			item_name: payment.type === 'SUBSCRIPTION' ? 'Paket langganan' : 'Top-up kredit',
+			item_category: payment.type,
+			price: payment.amountIdr
+		};
+	}
+
+	function trackConfirmedPurchase(found: BillingPayment) {
+		if (found.status !== 'PAID') return;
+		trackPurchaseOnce({
+			transaction_id: found.orderId,
+			value: found.amountIdr,
+			currency: 'IDR',
+			items: [purchaseItem(found)]
+		});
+	}
+
 	async function findPayment(): Promise<BillingPayment | null> {
 		const id = paymentId || getPendingPaymentId();
 		if (id) {
@@ -110,6 +149,7 @@
 				return;
 			}
 			payment = found;
+			trackConfirmedPurchase(found);
 			if (isTerminal(found.status)) clearPendingPaymentId();
 			if (found.status === 'PAID' && found.type === 'SUBSCRIPTION') {
 				void loadSubscriptionSummary();
@@ -132,6 +172,7 @@
 				payment = await getPaymentApi(payment.id);
 			}
 			if (payment && isTerminal(payment.status)) {
+				trackConfirmedPurchase(payment);
 				clearPendingPaymentId();
 				if (payment.status === 'PAID' && payment.type === 'SUBSCRIPTION') {
 					await loadSubscriptionSummary();

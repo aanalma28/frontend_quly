@@ -51,6 +51,11 @@
 	import { freeLifetimeRemaining } from '#lib/utils/benefitAccess.js';
 	import { loadSnapScript, savePendingPaymentId } from '#lib/utils/midtrans.js';
 	import {
+		trackBeginCheckout,
+		trackSelectItem,
+		type AnalyticsItem
+	} from '#lib/utils/analytics.js';
+	import {
 		billingPeriodLabel,
 		formatNumber,
 		formatRupiah,
@@ -304,7 +309,71 @@
 		return type === 'SUBSCRIPTION' ? 'Paket langganan' : 'Top-up kredit';
 	}
 
+	function planAnalyticsItem(plan: PublicBillingPlan): AnalyticsItem {
+		return {
+			item_id: plan.id,
+			item_name: plan.name,
+			item_category: plan.tier,
+			price: plan.priceIdr
+		};
+	}
+
+	function topupAnalyticsItem(pack: TopupPackage): AnalyticsItem {
+		return {
+			item_id: pack.id,
+			item_name: pack.name,
+			item_category: 'CREDIT_TOPUP',
+			price: pack.priceIdr
+		};
+	}
+
+	function paymentAnalyticsItem(payment: BillingPayment): AnalyticsItem {
+		if (payment.package) {
+			return {
+				item_id: payment.package.id,
+				item_name: payment.package.name,
+				item_category: payment.package.tier,
+				price: payment.amountIdr
+			};
+		}
+		if (payment.topupPackage) {
+			return {
+				item_id: payment.topupPackage.id,
+				item_name: payment.topupPackage.name,
+				item_category: 'CREDIT_TOPUP',
+				price: payment.amountIdr
+			};
+		}
+		return {
+			item_id: payment.orderId,
+			item_name: paymentTypeLabel(payment.type),
+			item_category: payment.type,
+			price: payment.amountIdr
+		};
+	}
+
+	function trackPlanSelect(plan: PublicBillingPlan) {
+		trackSelectItem({
+			item_list_id: 'billing_plans',
+			item_list_name: 'Billing plans',
+			item: planAnalyticsItem(plan)
+		});
+	}
+
+	function trackTopupSelect(pack: TopupPackage) {
+		trackSelectItem({
+			item_list_id: 'credit_topup',
+			item_list_name: 'Credit top-up',
+			item: topupAnalyticsItem(pack)
+		});
+	}
+
 	async function openPayment(payment: BillingPayment) {
+		trackBeginCheckout({
+			value: payment.amountIdr,
+			currency: 'IDR',
+			items: [paymentAnalyticsItem(payment)]
+		});
 		savePendingPaymentId(payment.id);
 		selectedPlanId = null;
 		selectedTopUpId = null;
@@ -349,6 +418,7 @@
 
 	async function preparePlanCheckout(plan: PublicBillingPlan) {
 		if (processingPayment || policyLoading || policyProcessing) return;
+		trackPlanSelect(plan);
 		if (!subscriptionApplicable) {
 			paymentError = 'Pembelian paket hanya tersedia untuk akun Job Seeker.';
 			return;
@@ -440,6 +510,7 @@
 
 	async function subscribeFree(plan: PublicBillingPlan) {
 		if (isSubscribing || plan.planId !== 'FREE_PLAN') return;
+		trackPlanSelect(plan);
 		if (!subscriptionApplicable) {
 			subscribeError = true;
 			subscribeMessage = 'Paket gratis hanya tersedia untuk akun Job Seeker.';
@@ -1167,6 +1238,7 @@
 									aria-pressed={isSelected}
 									onclick={() => {
 										selectedTopUpId = pack.id;
+										trackTopupSelect(pack);
 									}}
 									class="relative rounded-xl border p-3 text-left transition {isSelected
 										? 'border-violet-500 bg-violet-50 ring-2 ring-violet-100'

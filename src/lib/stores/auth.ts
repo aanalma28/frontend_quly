@@ -14,6 +14,7 @@ import {
 	normalizeEmail,
 	type RegisterEmailDetails
 } from '#lib/utils/email-auth.js';
+import { trackLogin, trackSignUp } from '#lib/utils/analytics.js';
 
 export interface AuthUser {
 	id: string;
@@ -252,6 +253,7 @@ export async function login(
 			error: null
 		});
 		await fetchUserProfile();
+		trackLogin('email');
 		const role = result.role ?? getUserRole();
 		const home = homePathForRole(role);
 		const allowedPrefix =
@@ -291,6 +293,7 @@ export async function register(
 	auth.update((state) => ({ ...state, isLoading: true, error: null }));
 	try {
 		await emailAuthFlow.register(email, password, details);
+		trackSignUp('email');
 		clearSession();
 		const params = new URLSearchParams({ registered: '1', email });
 		await goto(`/auth/login?${params.toString()}`, { invalidateAll: true });
@@ -307,6 +310,7 @@ export function loginWithGoogle(): void {
 export async function completeOAuthLogin(accessToken: string, refreshToken: string | null = null) {
 	saveAuthTokens(accessToken, refreshToken);
 	await fetchUserProfile();
+	trackLogin('google');
 	await goto(homePathForRole(getUserRole()), { invalidateAll: true });
 }
 

@@ -1,5 +1,6 @@
 import { derived, get, writable, type Writable } from 'svelte/store';
 import { ApiError } from '#lib/utils/api.js';
+import { trackFeatureUsed } from '#lib/utils/analytics.js';
 import { auth } from '#lib/stores/auth.js';
 import {
 	getOnboardingProfileApi,
@@ -523,6 +524,7 @@ export async function submit(): Promise<void> {
 		});
 		patch({ atsResult: result, currentStep: 3, hasSavedProfile: true });
 		markOnboardingCompleted();
+		trackFeatureUsed('cv_generator');
 	} catch (error) {
 		patch({ errorMessage: errorMessage(error) });
 	} finally {

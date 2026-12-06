@@ -25,6 +25,7 @@
 	import { ApiError } from '#lib/utils/api.js';
 	import { benefitAccessMode, freeLifetimeRemaining } from '#lib/utils/benefitAccess.js';
 	import { formatNumber, formatRupiah, isUnlimitedQuota } from '#lib/utils/billing.js';
+	import { trackFeatureUsed } from '#lib/utils/analytics.js';
 
 	interface Props {
 		open: boolean;
@@ -271,6 +272,11 @@
 			result = collected[0] ?? null;
 			invalidFiles = rejected;
 			if (collected.length > 0) {
+				trackFeatureUsed('job_extraction', {
+					results_count: collected.length,
+					deduplicated_count: deduplicatedCount,
+					failed_count: rejected.length
+				});
 				const usageCopy =
 					creditsCharged > 0
 						? `${creditsCharged} kredit terpakai`

@@ -8,6 +8,11 @@
 		formatRupiah,
 		isUnlimitedQuota
 	} from '#lib/utils/billing.js';
+	import {
+		trackCtaClick,
+		trackSelectItem,
+		type AnalyticsItem
+	} from '#lib/utils/analytics.js';
 	import PricingDetailModal from './PricingDetailModal.svelte';
 	import { reveal } from './reveal.js';
 
@@ -41,6 +46,23 @@
 
 	function closePlan() {
 		detailPlan = null;
+	}
+
+	function planAnalyticsItem(plan: PublicBillingPlan): AnalyticsItem {
+		return {
+			item_id: plan.id,
+			item_name: plan.name,
+			item_category: plan.tier,
+			price: plan.priceIdr
+		};
+	}
+
+	function trackPlanSelect(plan: PublicBillingPlan) {
+		trackSelectItem({
+			item_list_id: 'landing_pricing',
+			item_list_name: 'Landing pricing',
+			item: planAnalyticsItem(plan)
+		});
 	}
 </script>
 
@@ -105,6 +127,7 @@
 					<a
 						class="pricing-cta {plan.isPopular ? 'pricing-cta-featured' : ''}"
 						href="/billing#paket"
+						onclick={() => trackPlanSelect(plan)}
 					>
 						{plan.buttonLabel ?? 'Pilih Paket Ini'} <ArrowRight size={15} />
 					</a>
@@ -133,7 +156,17 @@
 				{/if}
 			</span>
 		</div>
-		<a href="/billing#kredit-kilat">Top-up Kredit Kilat <ArrowRight size={15} /></a>
+		<a
+			href="/billing#kredit-kilat"
+			onclick={() =>
+				trackCtaClick({
+					cta_name: 'topup_credits',
+					cta_location: 'landing_payg',
+					destination: '/billing#kredit-kilat'
+				})}
+		>
+			Top-up Kredit Kilat <ArrowRight size={15} />
+		</a>
 	</div>
 
 	<PricingDetailModal plan={detailPlan} onclose={closePlan} />
