@@ -95,9 +95,13 @@ function ensureGtag(): Gtag {
 	if (typeof window === 'undefined') return () => undefined;
 	window.dataLayer = window.dataLayer || [];
 	if (!window.gtag) {
-		window.gtag = (...args: unknown[]) => {
-			window.dataLayer?.push(args);
-		};
+		// gtag.js only processes the `arguments` object, NOT a real array.
+		// Pushing `[...args]` (rest params / arrow fn) makes GA silently drop
+		// every command, so this must stay a regular function using `arguments`.
+		window.gtag = function gtag() {
+			// eslint-disable-next-line prefer-rest-params
+			window.dataLayer?.push(arguments);
+		} as Gtag;
 	}
 	return window.gtag;
 }
