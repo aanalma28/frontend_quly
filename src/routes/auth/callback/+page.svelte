@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { authStore, getUserRole, homePathForRole, saveAuthTokens } from '#lib/stores/auth.js';
-	import { trackLogin } from '#lib/utils/analytics.js';
+	import { trackGoogleAuth } from '#lib/utils/analytics.js';
 	import Spinner from '#lib/components/ui/Spinner.svelte';
 
 	onMount(async () => {
@@ -17,8 +17,8 @@
 
 		try {
 			saveAuthTokens(accessToken, refreshToken);
-			await authStore.fetchUserProfile();
-			trackLogin('google');
+			const user = await authStore.fetchUserProfile();
+			trackGoogleAuth(user);
 			await goto(homePathForRole(getUserRole()), { replaceState: true, invalidateAll: true });
 		} catch {
 			await goto('/auth/login?error=OAuthFailed', { replaceState: true });

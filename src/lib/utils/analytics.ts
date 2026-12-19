@@ -90,6 +90,31 @@ const blockedParamKeys = new Set([
 const purchaseMemory = new Set<string>();
 let initialized = false;
 let lastPageView = '';
+let internalUser = false;
+
+/** Internal (admin) areas are never tracked, so team activity stays out of GA. */
+const excludedPathPrefixes = ['/superadmin', '/admin'];
+
+function isExcludedPath(pathname: string): boolean {
+	return excludedPathPrefixes.some(
+		(prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+	);
+}
+
+/** True when nothing should be sent for the current user/page. */
+function isSuppressed(pathname?: string): boolean {
+	if (internalUser) return true;
+	const path = pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '');
+	return isExcludedPath(path);
+}
+
+/**
+ * Mark the signed-in user as internal (ADMIN / SUPER_ADMIN) so none of their
+ * activity is reported, even on public pages. Reset to false on logout.
+ */
+export function setAnalyticsInternalUser(value: boolean): void {
+	internalUser = value;
+}
 
 function ensureGtag(): Gtag {
 	if (typeof window === 'undefined') return () => undefined;
@@ -216,6 +241,7 @@ export function trackPageView(url?: URL | string): void {
 	try {
 		initAnalytics();
 		const current = new URL(url ? url.toString() : window.location.href, window.location.origin);
+		if (isSuppressed(current.pathname)) return;
 		const page = sanitizedUrl(current);
 		if (page.page_path === lastPageView) return;
 		lastPageView = page.page_path;
@@ -233,7 +259,7 @@ export function trackPageView(url?: URL | string): void {
 
 /** Safe generic event helper. Never throws if gtag is blocked or unavailable. */
 export function trackEvent(name: string, params: Record<string, unknown> = {}): void {
-	if (typeof window === 'undefined' || !enabled) return;
+	if (typeof window === 'undefined' || !enabled || isSuppressed()) return;
 	try {
 		initAnalytics();
 		const safeParams = cleanParams(params);
@@ -257,6 +283,30 @@ export function trackCtaClick(input: {
 
 export function trackSignUp(method: 'email' | 'google' | string): void {
 	trackEvent('sign_up', { method });
+}
+
+/** How recent `createdAt` must be for a Google sign-in to count as a new account. */
+const NEW_ACCOUNT_WINDOW_MS = 10 * 60 * 1000;
+
+/**
+ * Google sign-in: report `sign_up` when the account was created moments ago
+ * (based on the profile's `createdAt`), otherwise `login`. `sign_up` is sent at
+ * most once per account in this browser. The user id is only used as a local
+ * de-duplication key and is never sent to GA.
+ */
+export function trackGoogleAuth(user: { id?: unknown; createdAt?: unknown }): void {
+	const createdAt =
+		typeof user.createdAt === 'string' || typeof user.createdAt === 'number'
+			? new Date(user.createdAt).getTime()
+			: NaN;
+	const age = Date.now() - createdAt;
+	const isNewAccount = Number.isFinite(age) && age >= -60_000 && age <= NEW_ACCOUNT_WINDOW_MS;
+
+	if (isNewAccount && typeof user.id === 'string' && user.id) {
+		once(`signup:${user.id}`, () => trackSignUp('google'));
+		return;
+	}
+	trackLogin('google');
 }
 
 export function trackLogin(method: 'email' | 'google' | string): void {
@@ -319,4 +369,94 @@ export function trackFeatureUsed(
 		feature_name: featureName,
 		...params
 	});
+}
+
+/** Runs `fn` only once per key for this browser (localStorage, falls back to memory). */
+const onceMemory = new Set<string>();
+function once(key: string, fn: () => void): void {
+	const storageKey = `quly:ga4:once:${key}`;
+	if (onceMemory.has(storageKey)) return;
+	onceMemory.add(storageKey);
+	try {
+		if (typeof localStorage !== 'undefined') {
+			if (localStorage.getItem(storageKey)) return;
+			localStorage.setItem(storageKey, '1');
+		}
+	} catch {
+		// Storage unavailable; the in-memory guard still applies.
+	}
+	fn();
+}
+
+/**
+ * Onboarding funnel. Steps:
+ *   cv_uploaded   – CV parsed successfully (step 1 -> 2)
+ *   cv_generated  – ATS CV generated (step 2 -> 3, onboarding complete)
+ */
+export function trackOnboardingStep(step: 'cv_uploaded' | 'cv_generated'): void {
+	trackEvent('onboarding_step', {
+		step_name: step,
+		step_number: step === 'cv_uploaded' ? 1 : 2
+	});
+}
+
+/** Gmail integration funnel: started (redirect to Google), connected, failed. */
+export function trackGmailConnect(
+	status: 'started' | 'connected' | 'failed',
+	source: 'integrations' | 'auto_apply' = 'integrations'
+): void {
+	const name =
+		status === 'started'
+			? 'gmail_connect_start'
+			: status === 'connected'
+				? 'gmail_connected'
+				: 'gmail_connect_failed';
+	trackEvent(name, { source });
+}
+
+export function trackJobPreferencesSaved(params: {
+	open_to_any_role: boolean;
+	workplace_type_count: number;
+	location_count: number;
+	keyword_count: number;
+	has_min_salary: boolean;
+}): void {
+	trackEvent('job_preferences_saved', params);
+}
+
+export function trackPsychotestStarted(): void {
+	trackEvent('psychotest_start');
+}
+
+/** Reported once per session id, even if the result page is reopened. */
+export function trackPsychotestCompleted(sessionId: string, totalPackages: number): void {
+	if (!sessionId) return;
+	once(`psychotest:${sessionId}`, () =>
+		trackEvent('psychotest_complete', { total_packages: totalPackages })
+	);
+}
+
+/**
+ * A payment that did not end in PAID: popup closed / still pending, failed,
+ * expired or cancelled. Reported once per order + status.
+ */
+export function trackPaymentNotCompletedOnce(input: {
+	transaction_id: string;
+	payment_status: string;
+	return_mode: string;
+	value: number;
+	currency?: string;
+	items: AnalyticsItem[];
+}): void {
+	if (!input.transaction_id) return;
+	once(`payment:${input.transaction_id}:${input.payment_status}`, () =>
+		trackEvent('payment_not_completed', {
+			transaction_id: input.transaction_id,
+			payment_status: input.payment_status,
+			return_mode: input.return_mode,
+			value: input.value,
+			currency: input.currency ?? 'IDR',
+			items: input.items
+		})
+	);
 }

@@ -4,6 +4,7 @@
 	import Spinner from '#lib/components/ui/Spinner.svelte';
 	import { getJobPreferencesApi, updateJobPreferencesApi, type PreferredWorkplaceType } from '#lib/services/jobPreferencesApi.js';
 	import { formatNumber } from '#lib/utils/billing.js';
+	import { trackJobPreferencesSaved } from '#lib/utils/analytics.js';
 
 	const workplaceOptions: Array<{ value: PreferredWorkplaceType; label: string }> = [
 		{ value: 'REMOTE', label: 'Remote' },
@@ -105,6 +106,13 @@
 			});
 			applyPreferences(response.preferences);
 			success = 'Preferensi lowongan berhasil disimpan.';
+			trackJobPreferencesSaved({
+				open_to_any_role: openToAnyRole,
+				workplace_type_count: preferredWorkplaceTypes.length,
+				location_count: locations.length,
+				keyword_count: keywords.length,
+				has_min_salary: salary !== null
+			});
 		} catch (caught) {
 			error = errorText(caught, 'Preferensi lowongan belum dapat disimpan.');
 		} finally {

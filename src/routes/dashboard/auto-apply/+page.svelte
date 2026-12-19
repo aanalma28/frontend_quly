@@ -63,7 +63,7 @@
 	import { ApiError } from '#lib/utils/api.js';
 	import { freeLifetimeRemaining } from '#lib/utils/benefitAccess.js';
 	import { formatNumber, isUnlimitedQuota } from '#lib/utils/billing.js';
-	import { trackFeatureUsed } from '#lib/utils/analytics.js';
+	import { trackFeatureUsed, trackGmailConnect } from '#lib/utils/analytics.js';
 
 	type Tab = 'prepare' | 'history';
 	type Toast = { type: 'success' | 'error' | 'info'; message: string };
@@ -316,6 +316,7 @@
 			if (typeof sessionStorage !== 'undefined') {
 				sessionStorage.setItem(GMAIL_RESUME_KEY, '1');
 			}
+			trackGmailConnect('started', 'auto_apply');
 			window.location.assign(response.authUrl);
 		} catch (error) {
 			gmailReconnectError = errorText(error, 'Koneksi Gmail belum dapat dibuka.');

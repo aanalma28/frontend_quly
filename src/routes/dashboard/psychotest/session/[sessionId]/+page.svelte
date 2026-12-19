@@ -8,6 +8,7 @@
 	import PackageExam from '#lib/components/psychotest/PackageExam.svelte';
 	import { categoryLabel, categoryTone } from '#lib/components/psychotest/labels.js';
 	import { setPsychotestCompleted } from '#lib/stores/psychotestStore.js';
+	import { trackPsychotestCompleted } from '#lib/utils/analytics.js';
 	import {
 		getSessionApi,
 		type PackageScoreResult,
@@ -87,6 +88,7 @@
 
 		if (result.sessionStatus === 'COMPLETED') {
 			setPsychotestCompleted(true);
+			trackPsychotestCompleted(sessionId, result.totalPackages);
 		}
 
 		phase = 'packageResult';

@@ -11,6 +11,7 @@
 		getGmailStatusApi
 	} from '#lib/services/autoApplyApi.js';
 	import { auth } from '#lib/stores/auth.js';
+	import { trackGmailConnect } from '#lib/utils/analytics.js';
 
 	let gmailConnected = $state<boolean | null>(null);
 	let loading = $state(true);
@@ -31,6 +32,10 @@
 			const status = await getGmailStatusApi();
 			gmailConnected = status.connected;
 			if (queryStatus === 'connected' && status.connected) {
+				const fromAutoApply =
+					typeof sessionStorage !== 'undefined' &&
+					sessionStorage.getItem(GMAIL_RESUME_KEY) === '1';
+				trackGmailConnect('connected', fromAutoApply ? 'auto_apply' : 'integrations');
 				if (
 					typeof sessionStorage !== 'undefined' &&
 					sessionStorage.getItem(GMAIL_RESUME_KEY) === '1'
@@ -44,6 +49,7 @@
 				}
 				notice = 'Gmail berhasil terhubung. Auto-Apply siap digunakan.';
 			} else if (queryStatus === 'error') {
+				trackGmailConnect('failed');
 				notice = null;
 				error = 'Koneksi Gmail dibatalkan atau gagal. Silakan coba lagi.';
 			}
@@ -60,6 +66,7 @@
 		error = null;
 		try {
 			const response = await getGmailConnectUrlApi();
+			trackGmailConnect('started', 'integrations');
 			window.location.assign(response.authUrl);
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : 'Gagal membuka koneksi Gmail.';

@@ -14,7 +14,12 @@ import {
 	normalizeEmail,
 	type RegisterEmailDetails
 } from '#lib/utils/email-auth.js';
-import { trackLogin, trackSignUp } from '#lib/utils/analytics.js';
+import {
+	setAnalyticsInternalUser,
+	trackGoogleAuth,
+	trackLogin,
+	trackSignUp
+} from '#lib/utils/analytics.js';
 
 export interface AuthUser {
 	id: string;
@@ -203,6 +208,7 @@ export function saveAuthTokens(accessToken: string, refreshToken: string | null)
 }
 
 function clearSession() {
+	setAnalyticsInternalUser(false);
 	localStorage.removeItem(ACCESS_TOKEN_KEY);
 	localStorage.removeItem(REFRESH_TOKEN_KEY);
 	auth.set({
@@ -223,6 +229,7 @@ export async function fetchUserProfile(): Promise<AuthUser> {
 	auth.update((state) => ({ ...state, isLoading: true, error: null }));
 	try {
 		const user = await requestUserProfile();
+		setAnalyticsInternalUser(isAdminRole(getUserRole()));
 		auth.update((state) => ({ ...state, user, isAuthenticated: true, isLoading: false }));
 		return user;
 	} catch (error) {
@@ -309,8 +316,8 @@ export function loginWithGoogle(): void {
 
 export async function completeOAuthLogin(accessToken: string, refreshToken: string | null = null) {
 	saveAuthTokens(accessToken, refreshToken);
-	await fetchUserProfile();
-	trackLogin('google');
+	const user = await fetchUserProfile();
+	trackGoogleAuth(user);
 	await goto(homePathForRole(getUserRole()), { invalidateAll: true });
 }
 

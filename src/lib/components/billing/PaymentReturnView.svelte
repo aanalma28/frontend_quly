@@ -28,6 +28,7 @@
 		getPendingPaymentId
 	} from '#lib/utils/midtrans.js';
 	import {
+		trackPaymentNotCompletedOnce,
 		trackPurchaseOnce,
 		type AnalyticsItem
 	} from '#lib/utils/analytics.js';
@@ -104,7 +105,21 @@
 	}
 
 	function trackConfirmedPurchase(found: BillingPayment) {
-		if (found.status !== 'PAID') return;
+		if (found.status !== 'PAID') {
+			// PENDING on the "unfinish"/"error" page = user closed or abandoned Snap.
+			// PENDING on "finish" is still processing, so it is not reported.
+			const abandoned = found.status === 'PENDING' && mode !== 'finish';
+			if (found.status === 'REFUNDED' || (found.status === 'PENDING' && !abandoned)) return;
+			trackPaymentNotCompletedOnce({
+				transaction_id: found.orderId,
+				payment_status: found.status,
+				return_mode: mode,
+				value: found.amountIdr,
+				currency: 'IDR',
+				items: [purchaseItem(found)]
+			});
+			return;
+		}
 		trackPurchaseOnce({
 			transaction_id: found.orderId,
 			value: found.amountIdr,

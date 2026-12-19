@@ -1,6 +1,6 @@
 import { derived, get, writable, type Writable } from 'svelte/store';
 import { ApiError } from '#lib/utils/api.js';
-import { trackFeatureUsed } from '#lib/utils/analytics.js';
+import { trackFeatureUsed, trackOnboardingStep } from '#lib/utils/analytics.js';
 import { auth } from '#lib/stores/auth.js';
 import {
 	getOnboardingProfileApi,
@@ -297,6 +297,7 @@ export async function parseCv(file: File): Promise<void> {
 	try {
 		const parsed = await parseCvApi(file);
 		patch({ rawCvData: normalizeCvData(parsed), currentStep: 2 });
+		trackOnboardingStep('cv_uploaded');
 
 		// Refresh quotas: a successful parse consumes one conversion credit.
 		try {
@@ -524,6 +525,7 @@ export async function submit(): Promise<void> {
 		});
 		patch({ atsResult: result, currentStep: 3, hasSavedProfile: true });
 		markOnboardingCompleted();
+		trackOnboardingStep('cv_generated');
 		trackFeatureUsed('cv_generator');
 	} catch (error) {
 		patch({ errorMessage: errorMessage(error) });

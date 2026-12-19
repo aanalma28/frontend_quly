@@ -5,6 +5,7 @@
 	import Spinner from '#lib/components/ui/Spinner.svelte';
 	import Alert from '#lib/components/onboarding/Alert.svelte';
 	import { setPsychotestCompleted } from '#lib/stores/psychotestStore.js';
+	import { trackPsychotestStarted } from '#lib/utils/analytics.js';
 	import { categoryLabel, categoryTone } from '#lib/components/psychotest/labels.js';
 	import {
 		getPackagesApi,
@@ -51,6 +52,7 @@
 		errorMessage = null;
 		try {
 			const session = await startSessionApi();
+			trackPsychotestStarted();
 			await goto(`/dashboard/psychotest/session/${session.sessionId}`);
 		} catch (error) {
 			errorMessage = error instanceof Error ? error.message : 'Tes belum dapat dimulai.';
