@@ -20,6 +20,7 @@
 		X
 	} from '@lucide/svelte';
 	import Spinner from '#lib/components/ui/Spinner.svelte';
+	import ImageViewer from '#lib/components/ui/ImageViewer.svelte';
 	import ScoreRing from '#lib/components/ui/ScoreRing.svelte';
 	import { employmentTypeLabel, sourceTypeLabel, workplaceTypeLabel } from '#lib/components/superadmin/status.js';
 	import type { JobDetail, JobListItem, JobScoreUsage } from '#lib/services/jobApi.js';
@@ -484,12 +485,6 @@
 	</div>
 
 	{#if posterOpen && posterUrl}
-		<div class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/90 p-4" role="dialog" aria-modal="true" aria-label="Poster lowongan">
-			<button type="button" class="absolute inset-0 h-full w-full" aria-label="Tutup poster" onclick={() => (posterOpen = false)}></button>
-			<img src={posterUrl} alt="Poster {display.jobTitle}" class="relative z-10 max-h-[90vh] max-w-[92vw] rounded-xl object-contain shadow-2xl" />
-			<button type="button" onclick={() => (posterOpen = false)} class="absolute right-4 top-4 z-20 rounded-full bg-slate-900 p-2 text-white" aria-label="Tutup poster">
-				<X size={20} />
-			</button>
-		</div>
+		<ImageViewer src={posterUrl} alt="Poster {display.jobTitle}" onclose={() => (posterOpen = false)} />
 	{/if}
 {/if}

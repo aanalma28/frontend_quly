@@ -17,7 +17,7 @@
 		trackCtaClick({
 			cta_name: 'view_pricing',
 			cta_location: location,
-			destination: '#harga'
+			destination: '/#harga'
 		});
 	}
 
@@ -56,10 +56,10 @@
 		</a>
 
 		<div class="nav-links">
-			<a href="#fitur">Fitur</a>
-			<a href="#lowongan">Lowongan</a>
-			<a href="#cara-kerja">Cara kerja</a>
-			<a href="#harga" onclick={() => trackPricingNav('navbar_desktop')}>Harga</a>
+			<a href="/#fitur">Fitur</a>
+			<a href="/lowongan">Lowongan</a>
+			<a href="/#cara-kerja">Cara kerja</a>
+			<a href="/#harga" onclick={() => trackPricingNav('navbar_desktop')}>Harga</a>
 		</div>
 
 		<div class="nav-actions">
@@ -109,11 +109,11 @@
 
 	{#if menuOpen}
 		<nav id="landing-mobile-menu" class="nav-mobile" aria-label="Navigasi mobile">
-			<a href="#fitur" onclick={closeMenu}>Fitur</a>
-			<a href="#lowongan" onclick={closeMenu}>Lowongan</a>
-			<a href="#cara-kerja" onclick={closeMenu}>Cara kerja</a>
+			<a href="/#fitur" onclick={closeMenu}>Fitur</a>
+			<a href="/lowongan" onclick={closeMenu}>Lowongan</a>
+			<a href="/#cara-kerja" onclick={closeMenu}>Cara kerja</a>
 			<a
-				href="#harga"
+				href="/#harga"
 				onclick={() => {
 					trackPricingNav('navbar_mobile');
 					closeMenu();
