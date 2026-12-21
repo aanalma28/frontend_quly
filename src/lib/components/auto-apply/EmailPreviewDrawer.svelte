@@ -344,6 +344,17 @@
 								<p class="mt-2 flex items-center gap-1 text-[9px] text-slate-400">
 									<Mail size={11} /> CV dan sertifikat akan dilampirkan otomatis oleh worker.
 								</p>
+
+								<div class="mt-3 rounded-lg border border-indigo-100 bg-indigo-50/50 px-3 py-2.5 text-[10px] leading-5 text-slate-600">
+									<p class="flex items-center gap-1 font-semibold text-indigo-800">
+										<Link2 size={12} /> Tentang <code class="rounded bg-white px-1 font-mono text-[10px]">[[TRACKING_LINK]]</code>
+									</p>
+									<ul class="mt-1 list-disc space-y-0.5 pl-4">
+										<li>Saat terkirim, token ini diganti menjadi tautan ke profil detailmu agar HRD bisa melihat CV, pengalaman, dan hasil psikotes.</li>
+										<li>Saat HRD mengeklik tautan itu, status lamaran otomatis berubah menjadi <strong>Dibaca</strong>.</li>
+										<li>Biarkan token ini tetap ada (cukup satu kali). Kalau terhapus, kalimat berisi tautan profil akan ditambahkan otomatis di akhir email.</li>
+									</ul>
+								</div>
 							{/if}
 						</div>
 					{/if}

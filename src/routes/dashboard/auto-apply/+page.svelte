@@ -21,6 +21,7 @@
 	import RoleMatchConsentModal from '#lib/components/auto-apply/RoleMatchConsentModal.svelte';
 	import RoleMatchErrorModal from '#lib/components/auto-apply/RoleMatchErrorModal.svelte';
 	import ExtractJobModal from '#lib/components/auto-apply/ExtractJobModal.svelte';
+	import { loadExtractState } from '#lib/components/auto-apply/extractJobStorage.js';
 	import JobChecklist from '#lib/components/auto-apply/JobChecklist.svelte';
 	import {
 		bookmarkToAutoApplyOption,
@@ -70,6 +71,7 @@
 
 	const DRAFT_STORAGE_KEY = 'quly:auto-apply:draft:v1';
 	const GMAIL_RESUME_KEY = 'quly:auto-apply:resume-after-gmail';
+	const MANUAL_JOBS_KEY = 'quly:auto-apply:manual-jobs:v1';
 
 	interface PersistedAutoApplyDraft {
 		version: 1;
@@ -346,6 +348,35 @@
 	$effect(() => {
 		if (gmailConnected === true) gmailReconnectOpen = false;
 	});
+
+	// Extracted jobs the user added must survive a mobile tab reload too, even
+	// before any email draft exists.
+	let manualJobsRestored = false;
+	$effect(() => {
+		const manual = jobOptions.filter((option) => option.source === 'manual');
+		if (!manualJobsRestored || typeof sessionStorage === 'undefined') return;
+		try {
+			if (manual.length === 0) sessionStorage.removeItem(MANUAL_JOBS_KEY);
+			else sessionStorage.setItem(MANUAL_JOBS_KEY, JSON.stringify($state.snapshot(manual)));
+		} catch {
+			// Best-effort persistence.
+		}
+	});
+
+	function restoreManualJobs() {
+		if (typeof sessionStorage === 'undefined') return;
+		try {
+			const raw = sessionStorage.getItem(MANUAL_JOBS_KEY);
+			const saved = raw ? (JSON.parse(raw) as AutoApplyJobOption[]) : [];
+			const known = new Set(jobOptions.map((option) => option.key));
+			const missing = Array.isArray(saved)
+				? saved.filter((option) => option?.source === 'manual' && !known.has(option.key))
+				: [];
+			if (missing.length > 0) jobOptions = [...missing, ...jobOptions];
+		} catch {
+			sessionStorage.removeItem(MANUAL_JOBS_KEY);
+		}
+	}
 
 	async function loadGmailStatus() {
 		gmailLoading = true;
@@ -1019,6 +1050,12 @@
 		const params = new URLSearchParams(window.location.search);
 		if (params.get('tab') === 'history') activeTab = 'history';
 		if (restoreDraft()) activeTab = 'prepare';
+		restoreManualJobs();
+		manualJobsRestored = true;
+		if (loadExtractState()) {
+			activeTab = 'prepare';
+			extractOpen = true;
+		}
 
 		void Promise.all([
 			loadGmailStatus(),
