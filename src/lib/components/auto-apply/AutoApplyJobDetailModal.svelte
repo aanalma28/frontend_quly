@@ -18,6 +18,7 @@
 	import ScoreRing from '#lib/components/ui/ScoreRing.svelte';
 	import { workplaceTypeLabel } from '#lib/components/superadmin/status.js';
 	import type { AutoApplyJobOption } from '#lib/services/autoApplyApi.js';
+	import { getAssetUrl } from '#lib/utils/api.js';
 	import type {
 		JobDetail,
 		JobMatchScore,
@@ -112,7 +113,14 @@
 	}
 
 	function sourceHref(): string | null {
-		return source?.url ?? jobDetail?.sourceUrl ?? null;
+		// Poster fallback: user-extracted jobs have no URL, only the saved poster.
+		return (
+			source?.url ?? jobDetail?.sourceUrl ?? getAssetUrl(jobDetail?.localImagePath) ?? null
+		);
+	}
+
+	function sourceLabel(): string {
+		return source?.url || jobDetail?.sourceUrl ? 'Lihat sumber' : 'Lihat poster sumber';
 	}
 
 	function usageLabel(): string {
@@ -391,7 +399,7 @@
 						rel="noreferrer"
 						class="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white transition hover:bg-slate-800"
 					>
-						Lihat sumber <ArrowUpRight size={15} />
+						{sourceLabel()} <ArrowUpRight size={15} />
 					</a>
 				{:else}
 					<span class="text-xs text-slate-400">Sumber lowongan tidak tersedia</span>

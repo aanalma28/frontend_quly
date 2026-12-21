@@ -26,6 +26,7 @@
 	import { benefitAccessMode, freeLifetimeRemaining } from '#lib/utils/benefitAccess.js';
 	import { formatNumber, formatRupiah, isUnlimitedQuota } from '#lib/utils/billing.js';
 	import { trackFeatureUsed } from '#lib/utils/analytics.js';
+	import { clearExtractState, loadExtractState, saveExtractState } from './extractJobStorage.js';
 
 	interface Props {
 		open: boolean;
@@ -57,6 +58,42 @@
 
 	const hasExtractedWork = $derived(Boolean(result || results.length > 0));
 
+	// Restore results (and corrections) after a mobile browser reloads the tab.
+	let restored = false;
+	$effect(() => {
+		if (!open || restored) return;
+		restored = true;
+		const saved = loadExtractState();
+		if (!saved) return;
+		mode = saved.mode;
+		text = saved.text;
+		results = saved.results;
+		resultIndex = Math.min(Math.max(saved.resultIndex, 0), Math.max(saved.results.length - 1, 0));
+		result = saved.results[resultIndex] ?? null;
+		invalidFiles = saved.invalidFiles ?? [];
+		usageMessage =
+			saved.results.length > 0
+				? 'Hasil ekstraksi sebelumnya dipulihkan. Silakan cek ulang lalu tambahkan.'
+				: saved.usageMessage;
+	});
+
+	$effect(() => {
+		if (!open || !restored || isLoading) return;
+		// `result` holds live edits; write it back into its slot before saving.
+		const current = result;
+		const snapshot = current
+			? results.map((item, index) => (index === resultIndex ? current : item))
+			: results;
+		saveExtractState({
+			mode,
+			text: mode === 'text' ? text : '',
+			results: $state.snapshot(snapshot) as ExtractedJob[],
+			resultIndex,
+			invalidFiles,
+			usageMessage
+		});
+	});
+
 	const cost = $derived(benefit?.creditCost ?? 2);
 	const accessMode = $derived(
 		benefit ? benefitAccessMode(benefit, creditBalance) : null
@@ -87,6 +124,7 @@
 	}
 
 	function reset() {
+		clearExtractState();
 		mode = 'text';
 		text = '';
 		const previousImages = imageFiles;

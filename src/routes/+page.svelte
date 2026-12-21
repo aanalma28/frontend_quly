@@ -9,6 +9,7 @@
 	import Navbar from '#lib/components/landing/Navbar.svelte';
 	import HeroSection from '#lib/components/landing/HeroSection.svelte';
 	import FeatureSection from '#lib/components/landing/FeatureSection.svelte';
+	import JobsSection from '#lib/components/landing/JobsSection.svelte';
 	import PricingSection from '#lib/components/landing/PricingSection.svelte';
 	import WorkflowSection from '#lib/components/landing/WorkflowSection.svelte';
 	import ClosingCTA from '#lib/components/landing/ClosingCTA.svelte';
@@ -108,6 +109,7 @@
 	<main>
 		<HeroSection />
 		<FeatureSection />
+		<JobsSection />
 		<PricingSection
 			{plans}
 			{topupPackages}

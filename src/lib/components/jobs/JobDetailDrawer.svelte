@@ -64,6 +64,7 @@
 	const display = $derived(detail ?? job);
 	const source = $derived(detail?.source ?? null);
 	const instructions = $derived(detail?.applicationInstructions ?? null);
+	const sourceText = $derived(detail?.rawContent?.trim() || null);
 	const posterUrl = $derived(getAssetUrl(display?.localImagePath));
 	const matchScore = $derived(display?.matchScore ?? null);
 	const strengths = $derived(matchScore?.strengths ?? []);
@@ -434,6 +435,15 @@
 						>
 							<img src={posterUrl} alt="Poster {display.jobTitle}" class="max-h-72 w-full object-contain" />
 						</button>
+					</section>
+				{/if}
+
+				{#if sourceText}
+					<section class="mt-5">
+						<h3 class="text-sm font-bold text-slate-900">Teks sumber lowongan</h3>
+						<p class="mt-2 max-h-72 overflow-y-auto whitespace-pre-line rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-5 text-slate-700">
+							{sourceText}
+						</p>
 					</section>
 				{/if}
 
