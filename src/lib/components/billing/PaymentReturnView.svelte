@@ -18,6 +18,7 @@
 		getPaymentApi,
 		getSubscriptionApi,
 		listPaymentsApi,
+		paymentCheckoutUrl,
 		syncPaymentApi,
 		type BillingPayment,
 		type BillingSubscriptionSnapshot,
@@ -308,7 +309,7 @@
 				{/if}
 			{:else if payment.status === 'PENDING'}
 				<div class="mt-5 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-center text-xs leading-5 text-amber-800">
-					Pembayaran belum selesai. Selesaikan pembayaran di Midtrans atau cek kembali statusnya.
+					Pembayaran belum selesai. Selesaikan pembayaran di halaman pembayaran atau cek kembali statusnya.
 				</div>
 			{:else}
 				<div class="mt-5 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-center text-xs leading-5 text-rose-800">
@@ -317,9 +318,9 @@
 			{/if}
 
 			<div class="mt-6 flex flex-wrap justify-center gap-2">
-				{#if payment.status === 'PENDING' && payment.redirectUrl}
+				{#if payment.status === 'PENDING' && paymentCheckoutUrl(payment)}
 					<a
-						href={payment.redirectUrl}
+						href={paymentCheckoutUrl(payment)}
 						target="_blank"
 						rel="noreferrer"
 						class="inline-flex h-10 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white"

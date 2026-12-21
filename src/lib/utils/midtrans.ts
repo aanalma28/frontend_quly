@@ -1,4 +1,4 @@
-import type { MidtransConfigResponse } from '#lib/services/billingApi.js';
+import type { PaymentConfigResponse } from '#lib/services/billingApi.js';
 
 export const PENDING_PAYMENT_KEY = 'quly_pending_payment_id';
 
@@ -21,11 +21,15 @@ declare global {
 let loadedForClientKey: string | null = null;
 let loadPromise: Promise<boolean> | null = null;
 
-/** Load Snap.js once, using the client key returned by the backend. */
-export function loadSnapScript(config: MidtransConfigResponse): Promise<boolean> {
+/**
+ * Load Snap.js once, using the client key returned by the backend.
+ * Resolves false for redirect-mode gateways, which need no script.
+ */
+export function loadSnapScript(config: PaymentConfigResponse): Promise<boolean> {
 	if (typeof window === 'undefined' || typeof document === 'undefined') {
 		return Promise.resolve(false);
 	}
+	if (config.checkoutMode !== 'snap') return Promise.resolve(false);
 	if (window.snap) return Promise.resolve(true);
 	if (!config.configured || !config.clientKey || !config.snapScriptUrl) {
 		return Promise.resolve(false);

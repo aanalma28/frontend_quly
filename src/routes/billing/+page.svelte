@@ -23,7 +23,8 @@
 	} from '@lucide/svelte';
 	import { auth, getUserRole, initializeAuth } from '#lib/stores/auth.js';
 	import {
-		getMidtransConfigApi,
+		getPaymentConfigApi,
+		paymentCheckoutUrl,
 		getMyBenefitsApi,
 		getBenefitUsageApi,
 		getPublicBillingPlansApi,
@@ -35,7 +36,7 @@
 		type BenefitUsageItem,
 		type BillingPayment,
 		type BillingSubscriptionSnapshot,
-		type MidtransConfigResponse,
+		type PaymentConfigResponse,
 		type MyBenefitsResponse,
 		type PaymentListResponse,
 		type PaymentStatus,
@@ -100,8 +101,8 @@
 	let policyProcessing = $state(false);
 	let policyError = $state<string | null>(null);
 
-	let midtransConfig = $state<MidtransConfigResponse | null>(null);
-	let midtransLoading = $state(true);
+	let paymentConfig = $state<PaymentConfigResponse | null>(null);
+	let paymentConfigLoading = $state(true);
 	let snapReady = $state(false);
 	let paymentNotice = $state<string | null>(null);
 	let paymentError = $state<string | null>(null);
@@ -239,19 +240,19 @@
 		}
 	}
 
-	async function loadMidtrans() {
-		midtransLoading = true;
+	async function loadPaymentConfig() {
+		paymentConfigLoading = true;
 		try {
-			midtransConfig = await getMidtransConfigApi();
-			if (midtransConfig.configured) {
-				snapReady = await loadSnapScript(midtransConfig);
+			paymentConfig = await getPaymentConfigApi();
+			if (paymentConfig.configured) {
+				snapReady = await loadSnapScript(paymentConfig);
 			}
 		} catch (error) {
-			midtransConfig = null;
+			paymentConfig = null;
 			paymentError =
 				error instanceof Error ? error.message : 'Konfigurasi pembayaran belum dapat dimuat.';
 		} finally {
-			midtransLoading = false;
+			paymentConfigLoading = false;
 		}
 	}
 
@@ -399,7 +400,8 @@
 				});
 		};
 
-		if (snapReady && window.snap && payment.snapToken) {
+		// Midtrans opens as a popup; redirect-mode gateways use a hosted page.
+		if (paymentConfig?.checkoutMode === 'snap' && snapReady && window.snap && payment.snapToken) {
 			window.snap.pay(payment.snapToken, {
 				onSuccess: () => goToReturn('finish'),
 				onPending: () => goToReturn('unfinish'),
@@ -409,11 +411,12 @@
 			return;
 		}
 
-		if (payment.redirectUrl) {
-			window.location.replace(payment.redirectUrl);
+		const checkoutUrl = paymentCheckoutUrl(payment);
+		if (checkoutUrl) {
+			window.location.replace(checkoutUrl);
 			return;
 		}
-		throw new Error('Link pembayaran Midtrans tidak tersedia.');
+		throw new Error('Link pembayaran tidak tersedia.');
 	}
 
 	async function preparePlanCheckout(plan: PublicBillingPlan) {
@@ -423,8 +426,8 @@
 			paymentError = 'Pembelian paket hanya tersedia untuk akun Job Seeker.';
 			return;
 		}
-		if (!midtransConfig?.configured) {
-			paymentError = 'Pembayaran Midtrans belum dikonfigurasi oleh admin.';
+		if (!paymentConfig?.configured) {
+			paymentError = 'Pembayaran belum dikonfigurasi oleh admin.';
 			return;
 		}
 
@@ -489,8 +492,8 @@
 
 	async function checkoutTopup() {
 		if (!selectedTopUpId || processingPayment) return;
-		if (!midtransConfig?.configured) {
-			paymentError = 'Pembayaran Midtrans belum dikonfigurasi oleh admin.';
+		if (!paymentConfig?.configured) {
+			paymentError = 'Pembayaran belum dikonfigurasi oleh admin.';
 			return;
 		}
 		processingPayment = true;
@@ -538,7 +541,7 @@
 		const [, authenticated] = await Promise.all([
 			loadPlans(),
 			initializeAuth(),
-			loadMidtrans()
+			loadPaymentConfig()
 		]);
 		if (!authenticated && !get(auth).error) {
 			await goto('/auth/login?redirectTo=%2Fbilling');
@@ -623,21 +626,21 @@
 		</header>
 
 		<div
-			class="mx-auto mt-6 flex max-w-2xl items-center justify-center gap-2 rounded-xl border px-4 py-3 text-left text-xs leading-5 {midtransConfig?.configured
+			class="mx-auto mt-6 flex max-w-2xl items-center justify-center gap-2 rounded-xl border px-4 py-3 text-left text-xs leading-5 {paymentConfig?.configured
 				? 'border-emerald-200 bg-emerald-50 text-emerald-900'
 				: 'border-amber-200 bg-amber-50 text-amber-900'}"
 			role="note"
 		>
-			<span class="shrink-0 rounded-md {midtransConfig?.configured ? 'bg-emerald-100' : 'bg-amber-100'} px-2 py-0.5 font-bold">
-				{midtransConfig?.configured ? 'PEMBAYARAN' : 'INFO'}
+			<span class="shrink-0 rounded-md {paymentConfig?.configured ? 'bg-emerald-100' : 'bg-amber-100'} px-2 py-0.5 font-bold">
+				{paymentConfig?.configured ? 'PEMBAYARAN' : 'INFO'}
 			</span>
 			<span>
-				{#if midtransLoading}
+				{#if paymentConfigLoading}
 					Memeriksa konfigurasi pembayaran...
-				{:else if midtransConfig?.configured}
-					Pembayaran paket berbayar dan top-up diproses aman melalui Midtrans Snap.
+				{:else if paymentConfig?.configured}
+					Pembayaran paket berbayar dan top-up diproses aman melalui payment gateway resmi.
 				{:else}
-					Free Plan tetap bisa diaktifkan langsung. Pembayaran Midtrans belum dikonfigurasi oleh admin.
+					Free Plan tetap bisa diaktifkan langsung. Pembayaran belum dikonfigurasi oleh admin.
 				{/if}
 			</span>
 		</div>
@@ -941,7 +944,7 @@
 									<button
 										type="button"
 										onclick={() => void preparePlanCheckout(plan)}
-										disabled={processingPayment || policyLoading || !midtransConfig?.configured}
+										disabled={processingPayment || policyLoading || !paymentConfig?.configured}
 										class="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
 									>
 										{#if policyLoading && selectedPlanId === plan.id}
@@ -973,7 +976,7 @@
 										}}
 										disabled={plan.planId === 'FREE_PLAN'
 											? isSubscribing || processingPayment || policyLoading
-											: isSubscribing || processingPayment || policyLoading || !midtransConfig?.configured}
+											: isSubscribing || processingPayment || policyLoading || !paymentConfig?.configured}
 										class="flex h-11 w-full items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition {plan.isPopular
 											? 'border-indigo-600 bg-indigo-600 text-white shadow-sm shadow-indigo-200 hover:bg-indigo-700'
 											: 'border-slate-200 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700'} disabled:cursor-not-allowed disabled:opacity-60"
@@ -1275,7 +1278,7 @@
 					<div class="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
 						<button
 							type="button"
-							disabled={!selectedTopUpId || processingPayment || !midtransConfig?.configured}
+							disabled={!selectedTopUpId || processingPayment || !paymentConfig?.configured}
 							onclick={() => void checkoutTopup()}
 							class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 text-xs font-semibold text-white shadow-sm shadow-violet-200 transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
 						>
@@ -1288,7 +1291,7 @@
 						</button>
 						{#if selectedTopUpId}
 							<span class="text-xs text-slate-500" role="status">
-								Saldo kredit baru ditambahkan setelah pembayaran Midtrans dikonfirmasi.
+								Saldo kredit baru ditambahkan setelah pembayaran dikonfirmasi.
 							</span>
 						{:else}
 							<span class="text-[10px] leading-4 text-slate-400">
@@ -1357,9 +1360,9 @@
 								<span class="rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ring-inset {paymentStatusClass(item.status)}">
 									{paymentStatusLabel(item.status)}
 								</span>
-								{#if item.status === 'PENDING' && item.redirectUrl}
+								{#if item.status === 'PENDING' && paymentCheckoutUrl(item)}
 									<a
-										href={item.redirectUrl}
+										href={paymentCheckoutUrl(item)}
 										target="_blank"
 										rel="noreferrer"
 										class="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 underline"

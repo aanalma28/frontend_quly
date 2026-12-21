@@ -165,19 +165,25 @@ export async function subscribePlanApi(plan: PlanId): Promise<unknown> {
 	return response.json();
 }
 
-export interface MidtransConfigResponse {
+/**
+ * How the active gateway's checkout opens:
+ * - `snap`: Midtrans popup via Snap.js and `snapToken`.
+ * - `redirect`: full-page redirect to `checkoutUrl` (doit.id, DOKU, ...).
+ */
+export type CheckoutMode = 'snap' | 'redirect';
+
+export interface PaymentConfigResponse {
+	/** Active gateway id, e.g. "midtrans". */
+	provider: string;
+	checkoutMode: CheckoutMode;
 	configured: boolean;
 	isProduction: boolean;
-	clientKey: string | null;
-	snapScriptUrl: string | null;
+	/** Only present for `snap` mode. */
+	clientKey?: string | null;
+	snapScriptUrl?: string | null;
 	finishUrl: string | null;
 	unfinishUrl?: string | null;
 	errorUrl?: string | null;
-	callbacks?: {
-		finish: string;
-		unfinish: string;
-		error: string;
-	};
 }
 
 export type PaymentStatus =
@@ -213,7 +219,13 @@ export interface BillingPayment {
 	credits: number | null;
 	package: BillingPaymentPackage | null;
 	topupPackage: BillingPaymentTopupPackage | null;
+	/** Gateway that processed this payment, e.g. "midtrans". */
+	provider?: string;
+	/** Hosted checkout page; open it to continue a pending payment. */
+	checkoutUrl?: string | null;
+	/** Midtrans Snap popup token; null for redirect-only gateways. */
 	snapToken: string | null;
+	/** Legacy alias of `checkoutUrl`. */
 	redirectUrl: string | null;
 	paidAt: string | null;
 	expiresAt: string | null;
@@ -272,12 +284,18 @@ export async function getSubscriptionApi(): Promise<BillingSubscriptionResponse>
 	return (await response.json()) as BillingSubscriptionResponse;
 }
 
-export async function getMidtransConfigApi(): Promise<MidtransConfigResponse> {
-	const response = await fetch(getApiUrl('billing/midtrans/config'));
+/** Public checkout config of the gateway the backend is using. */
+export async function getPaymentConfigApi(): Promise<PaymentConfigResponse> {
+	const response = await fetch(getApiUrl('billing/payment-config'));
 	if (!response.ok) {
 		throw new ApiError(`Konfigurasi pembayaran gagal dimuat (${response.status}).`, response.status);
 	}
-	return (await response.json()) as MidtransConfigResponse;
+	return (await response.json()) as PaymentConfigResponse;
+}
+
+/** The URL that continues a pending payment, whichever gateway created it. */
+export function paymentCheckoutUrl(payment: BillingPayment): string | null {
+	return payment.checkoutUrl ?? payment.redirectUrl ?? null;
 }
 
 export async function subscribePackageApi(packageId: string): Promise<BillingPayment> {
