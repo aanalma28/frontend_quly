@@ -40,6 +40,7 @@
 		type UpdateScrapedJobInput,
 		type WorkplaceType
 	} from '#lib/services/superadminApi.js';
+	import ImageViewer from '#lib/components/ui/ImageViewer.svelte';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -752,35 +753,10 @@
 	</div>
 
 	{#if lightboxOpen && posterUrl}
-		<div
-			class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-sm"
-			role="dialog"
-			aria-modal="true"
-			aria-label="Pratinjau poster lowongan"
-			tabindex="-1"
-		>
-			<button
-				type="button"
-				class="absolute inset-0 h-full w-full cursor-zoom-out"
-				aria-label="Tutup pratinjau"
-				onclick={() => (lightboxOpen = false)}
-			></button>
-			<img
-				src={posterUrl}
-				alt="Poster lowongan {job.jobTitle}"
-				class="relative z-10 max-h-[90vh] max-w-[92vw] rounded-xl object-contain shadow-2xl"
-			/>
-			<button
-				type="button"
-				onclick={() => (lightboxOpen = false)}
-				class="absolute right-4 top-4 z-20 inline-flex size-10 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-200 transition hover:bg-slate-800"
-				aria-label="Tutup pratinjau"
-			>
-				<X size={20} />
-			</button>
-			<p class="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full bg-slate-950/80 px-3 py-1 text-[11px] text-slate-300 ring-1 ring-slate-700">
-				Klik di luar gambar untuk menutup
-			</p>
-		</div>
+		<ImageViewer
+			src={posterUrl}
+			alt="Poster lowongan {job.jobTitle}"
+			onclose={() => (lightboxOpen = false)}
+		/>
 	{/if}
 {/if}

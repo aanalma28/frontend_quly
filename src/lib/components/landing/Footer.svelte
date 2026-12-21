@@ -8,8 +8,8 @@
 	</a>
 	<p>Temani langkahmu menuju peluang berikutnya.</p>
 	<div class="footer-links">
-		<a href="#fitur">Fitur</a>
-		<a href="#harga">Harga</a>
+		<a href="/#fitur">Fitur</a>
+		<a href="/#harga">Harga</a>
 		<a href="/support">Bantuan</a>
 		<a href="/privacy">Kebijakan Privasi</a>
 		<a href="/terms">Syarat &amp; Ketentuan</a>
