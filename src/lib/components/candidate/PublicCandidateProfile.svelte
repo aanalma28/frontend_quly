@@ -190,7 +190,7 @@
 			{@const application = profileState.data.application}
 			{@const cv = profileState.data.cv}
 			{@const psychotest = profileState.data.psychotest}
-			<div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+			<div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
 				<div class="space-y-5">
 					<section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm shadow-slate-200/50">
 						<div class="relative overflow-hidden bg-gradient-to-br from-[#1B4DB1] via-[#1845A6] to-[#153B8C] px-5 py-7 text-white sm:px-8 sm:py-9">
@@ -300,7 +300,7 @@
 							</div>
 
 							<div class="px-5 py-6 sm:px-7">
-								<div class="grid gap-3 sm:grid-cols-[0.9fr_1.1fr]">
+								<div class="grid grid-cols-1 gap-3 sm:grid-cols-[0.9fr_1.1fr]">
 									<div class="rounded-2xl bg-slate-950 px-4 py-4 text-white">
 										<p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
 											Skor keseluruhan
@@ -399,7 +399,7 @@
 								{/if}
 
 								{#if psychotest.strengths.length > 0 || psychotest.areasForImprovement.length > 0}
-									<div class="mt-4 grid gap-3 sm:grid-cols-2">
+									<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
 										{#if psychotest.strengths.length > 0}
 											<div class="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
 												<h3 class="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
@@ -447,7 +447,7 @@
 								{#if psychotest.aggregateScore && psychotest.aggregateScore.packages.length > 0}
 									<div class="mt-4">
 										<h3 class="text-xs font-bold text-slate-700">Rincian paket tes</h3>
-										<div class="mt-2 grid gap-2 sm:grid-cols-2">
+										<div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
 											{#each psychotest.aggregateScore.packages as packageResult}
 												<div class="rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5">
 													<div class="flex items-start justify-between gap-2">
@@ -552,7 +552,7 @@
 								</span>
 								<h2 class="text-base font-bold text-slate-950">Pendidikan</h2>
 							</div>
-							<div class="mt-5 grid gap-3 sm:grid-cols-2">
+							<div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
 								{#each candidate.educations as education}
 									<div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
 										<p class="text-sm font-bold text-slate-900">{education.institution}</p>
@@ -581,7 +581,7 @@
 								</span>
 								<h2 class="text-base font-bold text-slate-950">Sertifikasi</h2>
 							</div>
-							<div class="mt-5 grid gap-3 sm:grid-cols-2">
+							<div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
 								{#each candidate.certifications as certification}
 									<div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
 										<p class="text-sm font-bold text-slate-900">{certification.name}</p>

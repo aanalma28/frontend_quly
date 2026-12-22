@@ -854,10 +854,10 @@
 					{/if}
 				</div>
 			{:else}
-				<div class="grid gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3">
+				<div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3">
 					{#each pagedSources as source (source.id)}
 						<article
-							class="flex flex-col rounded-xl border p-4 transition {isRowSelected(source)
+							class="flex min-w-0 flex-col rounded-xl border p-4 transition {isRowSelected(source)
 								? 'border-indigo-500/40 bg-indigo-500/[0.04]'
 								: 'border-slate-800 bg-slate-950/40 hover:border-slate-700'}"
 						>
@@ -1075,7 +1075,7 @@
 			/>
 		</label>
 
-		<div class={`grid gap-4 ${formType === 'TELEGRAM' ? '' : 'sm:grid-cols-3'}`}>
+		<div class={`grid grid-cols-1 gap-4 ${formType === 'TELEGRAM' ? '' : 'sm:grid-cols-3'}`}>
 			<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 				Tipe Sumber
 				<select
@@ -1141,7 +1141,7 @@
 		</label>
 
 		{#if formType === 'WEBSITE_HTML'}
-			<div class="grid gap-4 sm:grid-cols-2">
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 					CSS Selector List <span class="text-rose-400">*</span>
 					<input

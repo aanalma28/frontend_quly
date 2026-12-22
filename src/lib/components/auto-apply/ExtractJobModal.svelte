@@ -676,7 +676,7 @@
 						</div>
 					{/if}
 
-					<div class="grid gap-3 sm:grid-cols-2">
+					<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 						<label class="space-y-1 text-[11px] font-semibold text-slate-500">
 							Perusahaan
 							<input bind:value={result.companyName} class="h-10 w-full rounded-lg border border-slate-200 px-3 text-xs text-slate-800 outline-none focus:border-indigo-300" />

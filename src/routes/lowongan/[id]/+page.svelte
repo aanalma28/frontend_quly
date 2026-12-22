@@ -126,7 +126,7 @@
 			<ArrowLeft size={16} /> Kembali ke daftar lowongan
 		</a>
 
-		<div class="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+		<div class="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
 			<article class="min-w-0 space-y-5">
 				<header class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_6px_20px_rgb(44_39_81/4%)] sm:p-6">
 					<p class="text-sm font-semibold text-blue-700">{job.companyName}</p>
@@ -161,7 +161,7 @@
 				{#if education || experience || skills.length > 0}
 					<section class="card">
 						<h2>Kualifikasi</h2>
-						<dl class="grid gap-3 text-sm sm:grid-cols-2">
+						<dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
 							{#if education}
 								<div class="flex gap-2">
 									<GraduationCap size={17} class="mt-0.5 shrink-0 text-slate-400" />

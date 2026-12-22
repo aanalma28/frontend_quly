@@ -118,7 +118,7 @@
 					<p class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
 						<Sparkles size={14} class="text-violet-600" /> Pilihan top-up kredit
 					</p>
-					<div class="mt-2 grid gap-2 sm:grid-cols-2">
+					<div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
 						{#each topupPackages as pack (pack.id)}
 							<div class="rounded-xl border border-slate-200 bg-white p-3">
 								{#if pack.badge || pack.isPopular}

@@ -34,7 +34,7 @@
 		</div>
 	</div>
 
-	<div class="mt-5 grid gap-3 lg:grid-cols-3">
+	<div class="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-3">
 		<div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
 			<h3 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-emerald-800">
 				<CheckCircle2 size={15} /> Kelebihan

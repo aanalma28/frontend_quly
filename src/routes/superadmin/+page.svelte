@@ -157,7 +157,7 @@
 			</button>
 		</div>
 	{:else if overview}
-		<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+		<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
 			<KpiCard
 				label="Total Gross Revenue"
 				value={formatRupiah(overview.revenue.totalIdr)}
@@ -231,7 +231,7 @@
 			</details>
 		</section>
 
-		<section class="grid gap-4 lg:grid-cols-3">
+		<section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
 			<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 lg:col-span-2">
 				<div class="flex flex-wrap items-start justify-between gap-3">
 					<div>
@@ -267,7 +267,7 @@
 					</div>
 				</div>
 
-				<dl class="mt-5 grid gap-3 sm:grid-cols-3">
+				<dl class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
 					<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
 						<dt class="text-[11px] text-slate-500">Margin (IDR)</dt>
 						<dd class="mt-1 text-sm font-bold text-white">{formatRupiah(overview.ai.marginIdr)}</dd>
@@ -317,7 +317,7 @@
 			</div>
 		</section>
 
-		<section class="grid gap-4 lg:grid-cols-3">
+		<section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
 			<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 lg:col-span-2">
 				<div class="flex items-center justify-between">
 					<h2 class="text-sm font-semibold text-white">Latest Ingestion</h2>

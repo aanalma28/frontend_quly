@@ -340,7 +340,7 @@
 							</div>
 						</div>
 
-						<div class="mt-4 grid gap-3 sm:grid-cols-3">
+						<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
 							<div class="rounded-xl bg-emerald-50/70 p-3">
 								<p class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
 									<CheckCircle2 size={13} /> Kekuatan

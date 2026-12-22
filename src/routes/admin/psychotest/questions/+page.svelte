@@ -81,7 +81,7 @@
 			</a>
 		</div>
 	{:else}
-		<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+		<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
 			{#each items as pkg (pkg.id)}
 				<article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
 					<div class="flex items-start justify-between gap-3">

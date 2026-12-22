@@ -191,7 +191,7 @@
 	{/if}
 
 	{#if data}
-		<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+		<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 			<div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
 				<p class="text-xs font-medium text-slate-500">Total paket</p>
 				<p class="mt-1 text-2xl font-bold text-slate-950">{data.summary.totalPackages}</p>
@@ -338,7 +338,7 @@
 				class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
 			/>
 		</label>
-		<div class="grid gap-4 sm:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<label class="block space-y-1.5 text-sm font-medium text-slate-700">
 				Kategori <span class="text-rose-600">*</span>
 				<select

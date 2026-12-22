@@ -183,7 +183,7 @@
 		<Alert type="success" message={successMessage} dismissible ondismiss={() => (successMessage = null)} />
 	{/if}
 
-	<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+	<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 		<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
 			<p class="text-xs font-medium text-slate-400">Active</p>
 			<p class="mt-1 text-2xl font-bold text-emerald-300">{counts.active}</p>

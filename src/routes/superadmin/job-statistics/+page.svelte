@@ -307,7 +307,7 @@
 			</button>
 		</div>
 	{:else if data}
-		<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+		<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
 			<KpiCard
 				label="Total Jobs"
 				value={formatNumber(data.jobs.total)}
@@ -331,7 +331,7 @@
 			/>
 		</section>
 
-		<section class="grid gap-4 lg:grid-cols-3">
+		<section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
 			<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 lg:col-span-2">
 				<div class="flex flex-wrap items-start justify-between gap-3">
 					<div>
@@ -606,7 +606,7 @@
 						</p>
 					</div>
 				</div>
-				<div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+				<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 					<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
 						<p class="text-[10px] uppercase tracking-wide text-slate-500">Total job</p>
 						<p class="mt-1 text-lg font-bold text-white">

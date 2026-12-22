@@ -281,7 +281,7 @@
 			</button>
 		</div>
 	{:else}
-		<div class="grid gap-4 xl:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
 			{#each benefits as benefit (benefit.id)}
 				<article class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
 					<div class="flex items-start justify-between gap-3">
@@ -380,7 +380,7 @@
 			<Alert type="error" message={formError} />
 		{/if}
 
-		<div class="grid gap-4 sm:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 				Kode benefit {#if !editing}<span class="text-rose-400">*</span>{/if}
 				<input
@@ -416,7 +416,7 @@
 			></textarea>
 		</label>
 
-		<div class="grid gap-4 sm:grid-cols-3">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 			<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 				Kredit per pemakaian <span class="text-rose-400">*</span>
 				<input bind:value={formCreditCost} type="number" min="0" class={inputClass} />

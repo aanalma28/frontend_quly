@@ -63,7 +63,7 @@
 	</form>
 
 	{#if loading}
-		<div class="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3" aria-busy="true">
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3" aria-busy="true">
 			{#each Array(6) as _, index (index)}
 				<div class="skeleton"></div>
 			{/each}
@@ -76,7 +76,7 @@
 	{:else if jobs.length === 0}
 		<div class="jobs-empty"><p>Belum ada lowongan aktif saat ini.</p></div>
 	{:else}
-		<div class="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
 			{#each jobs as job (job.id)}
 				<PublicJobCard {job} />
 			{/each}

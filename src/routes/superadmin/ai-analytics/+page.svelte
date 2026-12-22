@@ -175,21 +175,21 @@
 		</button>
 	</header>
 
-	<div class="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:flex-row sm:items-end">
-		<label class="block space-y-1.5 text-sm font-medium text-slate-300">
+	<div class="grid grid-cols-2 gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:flex sm:flex-wrap sm:items-end">
+		<label class="col-span-2 block min-w-0 space-y-1.5 text-sm font-medium text-slate-300 sm:col-span-1">
 			Dari tanggal
 			<input
 				bind:value={fromInput}
 				type="date"
-				class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+				class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none sm:w-44"
 			/>
 		</label>
-		<label class="block space-y-1.5 text-sm font-medium text-slate-300">
+		<label class="col-span-2 block min-w-0 space-y-1.5 text-sm font-medium text-slate-300 sm:col-span-1">
 			Sampai tanggal
 			<input
 				bind:value={toInput}
 				type="date"
-				class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+				class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none sm:w-44"
 			/>
 		</label>
 		<button
@@ -224,7 +224,7 @@
 			</button>
 		</div>
 	{:else if data}
-		<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+		<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 			<KpiCard
 				label="Total Requests"
 				value={formatNumber(data.totals.requests)}
@@ -262,7 +262,7 @@
 				</p>
 			</div>
 		{:else}
-			<section class="grid gap-4 sm:grid-cols-3">
+			<section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 				<KpiCard
 					label="Success Rate"
 					value={`${successRate.toFixed(1)}%`}
@@ -286,12 +286,12 @@
 				/>
 			</section>
 
-			<section class="grid gap-3 md:grid-cols-3">
+			<section class="grid grid-cols-1 gap-3 md:grid-cols-3">
 				{#each data.byFeature as feature, index (feature.featureName)}
 					<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-						<div class="flex items-center justify-between">
-							<p class="text-sm font-semibold text-white">{featureLabel(feature.featureName)}</p>
-							<span class="size-2.5 rounded-full" style:background={palette[index % palette.length]}></span>
+						<div class="flex items-center justify-between gap-3">
+							<p class="min-w-0 break-words text-sm font-semibold text-white">{featureLabel(feature.featureName)}</p>
+							<span class="size-2.5 shrink-0 rounded-full" style:background={palette[index % palette.length]}></span>
 						</div>
 						<p class="mt-3 text-2xl font-bold text-white">{formatCompact(featureTokens(feature))}</p>
 						<p class="text-[11px] text-slate-500">token</p>
@@ -306,7 +306,7 @@
 				{/each}
 			</section>
 
-			<section class="grid gap-4 lg:grid-cols-3">
+			<section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
 				<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
 					<h2 class="text-sm font-semibold text-white">Proporsi Token</h2>
 					<p class="mt-1 text-xs text-slate-500">Kontribusi tiap fitur terhadap total token.</p>
@@ -333,7 +333,7 @@
 				</div>
 			</section>
 
-			<section class="grid gap-4 lg:grid-cols-3">
+			<section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
 				<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
 					<h2 class="text-sm font-semibold text-white">Outcome Requests</h2>
 					<p class="mt-1 text-xs text-slate-500">

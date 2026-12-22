@@ -315,7 +315,7 @@
 					{/if}
 				</div>
 			{:else}
-				<div class="grid gap-3 transition-opacity sm:grid-cols-2 sm:gap-4 lg:grid-cols-3" class:opacity-50={loading}>
+				<div class="grid grid-cols-1 gap-3 transition-opacity sm:grid-cols-2 sm:gap-4 lg:grid-cols-3" class:opacity-50={loading}>
 					{#each jobs as job (job.id)}
 						<PublicJobCard {job} />
 					{/each}

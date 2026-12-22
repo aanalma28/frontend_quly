@@ -26,7 +26,7 @@
 		</span>
 	</header>
 
-	<div class="grid gap-4 px-5 py-5 lg:grid-cols-3">
+	<div class="grid grid-cols-1 gap-4 px-5 py-5 lg:grid-cols-3">
 		<div class="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
 			<p class="text-[10px] font-bold uppercase tracking-wide text-emerald-300">
 				Listener continuous
@@ -73,7 +73,7 @@
 				Perbedaan singkat
 			</p>
 			<p class="mt-1 text-sm font-semibold text-white">START listener ≠ Scrape TODAY</p>
-			<div class="mt-3 grid gap-2 text-[11px] leading-4">
+			<div class="mt-3 grid grid-cols-1 gap-2 text-[11px] leading-4">
 				<div class="rounded-lg bg-emerald-500/5 px-2.5 py-2">
 					<p class="font-semibold text-emerald-200">START listener</p>
 					<p class="mt-0.5 text-slate-400">Berjalan terus, menunggu pesan baru real-time.</p>

@@ -480,7 +480,7 @@
 			<Alert type="info" message={infoMessage} dismissible ondismiss={() => (infoMessage = null)} />
 		{/if}
 
-		<div class="grid gap-5 lg:grid-cols-2">
+		<div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
 			<section class="space-y-4">
 				<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
 					<div class="flex items-center gap-2">
@@ -580,7 +580,7 @@
 				<p class="mt-1 text-xs text-slate-500">Tinjau dan koreksi data sebelum dipublikasikan.</p>
 
 				<div class="mt-4 space-y-4">
-					<div class="grid gap-4 sm:grid-cols-2">
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 							Job Title <span class="text-rose-400">*</span>
 							<input bind:value={formJobTitle} maxlength="200" class={inputClass} />
@@ -615,7 +615,7 @@
 						</label>
 					</div>
 
-					<div class="grid gap-4 sm:grid-cols-3">
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 						<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 							Salary Min
 							<input bind:value={formSalaryMin} type="number" min="0" class={inputClass} />
@@ -639,7 +639,7 @@
 						<p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Requirements List</p>
 					</div>
 
-					<div class="grid gap-4 sm:grid-cols-3">
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 						<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 							Min. Pengalaman (tahun)
 							<input bind:value={formMinExperience} type="number" min="0" class={inputClass} />
@@ -655,7 +655,7 @@
 						<input bind:value={formSkills} maxlength="2000" class={inputClass} />
 					</label>
 
-					<div class="grid gap-4 sm:grid-cols-2">
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 							Application Type
 							<select bind:value={formApplicationType} class={inputClass}>

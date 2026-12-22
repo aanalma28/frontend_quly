@@ -388,7 +388,7 @@
 		</div>
 	</div>
 
-	<div class="grid gap-px border-t border-slate-800 bg-slate-800/60 sm:grid-cols-3">
+	<div class="grid grid-cols-1 gap-px border-t border-slate-800 bg-slate-800/60 sm:grid-cols-3">
 		<div class="bg-slate-900/80 px-5 py-3">
 			<p class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Koneksi</p>
 			<p class="mt-1 text-sm font-medium {isRunning ? 'text-emerald-300' : isEnabled ? 'text-amber-300' : 'text-slate-300'}">
@@ -472,7 +472,7 @@
 			<p class="mt-2 text-xs leading-5 text-slate-400">{modeNote}</p>
 		</div>
 
-		<div class="mt-4 grid gap-3 lg:grid-cols-2">
+		<div class="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
 			<div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
 				<div class="flex items-center justify-between gap-2">
 					<p class="flex items-center gap-1.5 text-xs font-semibold text-slate-200">

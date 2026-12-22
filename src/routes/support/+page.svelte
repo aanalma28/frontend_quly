@@ -77,7 +77,7 @@
 			</p>
 		</header>
 
-		<section class="mt-8 grid gap-4 sm:grid-cols-2" aria-label="Kontak Quly">
+		<section class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Kontak Quly">
 			<a
 				href="https://wa.me/628131894301"
 				target="_blank"
