@@ -123,7 +123,7 @@
 						</p>
 					</div>
 
-					<dl class="grid gap-3 sm:grid-cols-2">
+					<dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 						<div class="rounded-xl bg-slate-50 p-4">
 							<dt class="text-[11px] font-medium text-slate-500">Nama kandidat</dt>
 							<dd class="mt-1 text-sm font-semibold text-slate-900">

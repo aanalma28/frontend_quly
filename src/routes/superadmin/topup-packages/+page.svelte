@@ -275,7 +275,7 @@
 			</button>
 		</div>
 	{:else}
-		<div class="grid gap-4 xl:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
 			{#each packages as pkg (pkg.id)}
 				<article class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/60 p-5 {pkg.isPopular ? 'ring-1 ring-inset ring-violet-500/40' : ''}">
 					<div class="flex items-start justify-between gap-3">
@@ -391,7 +391,7 @@
 			></textarea>
 		</label>
 
-		<div class="grid gap-4 sm:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 				Kredit dasar <span class="text-rose-400">*</span>
 				<input bind:value={formCredits} type="number" min="1" class={inputClass} />

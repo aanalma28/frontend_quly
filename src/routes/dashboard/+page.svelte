@@ -81,7 +81,7 @@
 		</a>
 	</section>
 
-	<section class="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]" aria-label="Status paket dan kredit">
+	<section class="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_0.85fr]" aria-label="Status paket dan kredit">
 		<article class="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm shadow-slate-100/70 sm:p-6">
 			<div class="flex flex-wrap items-start justify-between gap-4">
 				<div class="flex items-start gap-3">
@@ -180,7 +180,7 @@
 		</article>
 	</section>
 
-	<section class="grid gap-4 md:grid-cols-2" aria-label="Akses cepat">
+	<section class="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Akses cepat">
 		<a
 			href="/dashboard/auto-apply"
 			class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50/30"

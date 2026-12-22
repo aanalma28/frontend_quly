@@ -699,7 +699,7 @@
 						{subscriptionError}
 					</div>
 				{:else if subscription && !subscriptionIsExpired(subscription)}
-					<div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+					<div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 						<div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4">
 							<div class="flex items-center justify-between gap-2">
 								<p class="text-[10px] font-bold uppercase tracking-wide text-indigo-600">Paket aktif</p>
@@ -835,7 +835,7 @@
 					Belum ada paket aktif.
 				</div>
 			{:else}
-				<div class="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
+				<div class="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
 					{#each plans as plan}
 						{@const isActive = isPlanActive(plan)}
 						{@const isPending = isPlanPending(plan)}
@@ -916,7 +916,7 @@
 								<span class="col-span-2">Token AI {quotaLabel(plan.quotas.aiTokenLimit, 'token')}</span>
 							</div>
 
-							<ul class="mt-5 grid gap-3">
+							<ul class="mt-5 grid grid-cols-1 gap-3">
 								{#each plan.features as feature}
 									<li class="flex items-start gap-2.5 text-xs leading-5 text-slate-600">
 										<span
@@ -1036,7 +1036,7 @@
 					</button>
 				</div>
 			{:else if myBenefits}
-				<div class="grid gap-4 lg:grid-cols-[0.72fr_1.28fr]">
+				<div class="grid grid-cols-1 gap-4 lg:grid-cols-[0.72fr_1.28fr]">
 					<div class="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-600 to-violet-600 p-6 text-white shadow-sm">
 						<p class="text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-200">
 							Saldo Kredit AI
@@ -1064,7 +1064,7 @@
 								Belum ada benefit aktif untuk akun ini.
 							</p>
 						{:else}
-							<div class="mt-4 grid gap-3 sm:grid-cols-2">
+							<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
 								{#each myBenefits.benefits as benefit}
 									{@const unlimited = isUnlimitedQuota(benefit.limit)}
 									{@const progress = unlimited ? 100 : benefitProgress(benefit.limit, benefit.remaining)}
@@ -1185,7 +1185,7 @@
 			class="mt-12 scroll-mt-8 overflow-hidden rounded-2xl border border-violet-200 bg-white shadow-sm sm:mt-16"
 			aria-labelledby="credits-title"
 		>
-			<div class="grid lg:grid-cols-[0.85fr_1.15fr]">
+			<div class="grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr]">
 				<div class="relative overflow-hidden bg-[#112f73] p-6 text-white sm:p-8">
 					<div
 						class="absolute -right-16 -top-20 size-56 rounded-full border border-white/10 shadow-[0_0_0_25px_rgba(255,255,255,0.025),0_0_0_55px_rgba(255,255,255,0.02)]"
@@ -1233,7 +1233,7 @@
 							Top-up Kredit Kilat belum tersedia.
 						</p>
 					{:else}
-						<div class="mt-5 grid gap-3 sm:grid-cols-2">
+						<div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
 							{#each topupPackages as pack (pack.id)}
 								{@const isSelected = selectedTopUpId === pack.id}
 								<button

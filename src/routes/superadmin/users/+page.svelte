@@ -330,7 +330,7 @@
 		</div>
 	{:else}
 		{#if stats}
-			<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+			<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
 				<KpiCard
 					label="Total User"
 					value={formatNumber(stats.users.total)}
@@ -368,7 +368,7 @@
 				/>
 			</section>
 
-			<section class="grid gap-4 lg:grid-cols-3">
+			<section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
 				<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 lg:col-span-2">
 					<div class="flex flex-wrap items-start justify-between gap-3">
 						<div>
@@ -402,7 +402,7 @@
 						{/each}
 					</div>
 
-					<div class="mt-4 grid gap-3 sm:grid-cols-2">
+					<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
 						<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
 							<p class="text-[10px] uppercase tracking-wide text-slate-500">Reply rate</p>
 							<p class="mt-1 text-lg font-bold text-cyan-300">
@@ -505,7 +505,7 @@
 					Reset
 				</button>
 			</div>
-			<div class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+			<div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
 				<select
 					value={roleFilter}
 					onchange={(event) => {
@@ -594,7 +594,7 @@
 				{/if}
 			</div>
 
-			<div class="grid gap-4 xl:grid-cols-2">
+			<div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
 				{#each users as user (user.id)}
 					{@const quota = effectiveEmailQuota(user, packages)}
 					<article class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
@@ -630,7 +630,7 @@
 							</button>
 						</div>
 
-						<div class="mt-3 grid gap-2 sm:grid-cols-2">
+						<div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
 							<div class="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
 								<p class="text-[10px] uppercase tracking-wide text-slate-500">Langganan</p>
 								{#if user.subscription}
@@ -800,7 +800,7 @@
 				{/if}
 			</div>
 
-			<div class="grid gap-3 sm:grid-cols-2">
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
 					<h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400">Profil</h3>
 					<dl class="mt-3 space-y-2 text-xs">
@@ -896,7 +896,7 @@
 				</div>
 			</div>
 
-			<div class="grid gap-3 sm:grid-cols-2">
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
 					<h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400">Kuota</h3>
 					<div class="mt-3 space-y-2 text-xs">
@@ -962,7 +962,7 @@
 			{#if detail.benefitQuotas?.length}
 				<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
 					<h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400">Kuota Benefit</h3>
-					<div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+					<div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 						{#each detail.benefitQuotas as benefit}
 							<div class="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
 								<p class="truncate text-[11px] font-semibold text-slate-200" title={benefit.name}>

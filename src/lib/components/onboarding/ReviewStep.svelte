@@ -213,7 +213,7 @@
 			<h2 class="text-lg font-semibold text-slate-950">Data diri &amp; ringkasan</h2>
 			<p class="mt-1 text-sm text-slate-500">Informasi dasar yang digunakan untuk personalisasi profil.</p>
 		</div>
-		<div class="grid gap-4 sm:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<label class="space-y-1.5 text-sm font-medium text-slate-700">
 				Nama lengkap<span class="ml-0.5 text-rose-600" aria-hidden="true">*</span>
 				<input
@@ -288,7 +288,7 @@
 			<h2 class="text-lg font-semibold text-slate-950">Target &amp; fokus karier</h2>
 			<p class="mt-1 text-sm text-slate-500">Informasi tambahan untuk menyusun CV ATS yang lebih tepat sasaran.</p>
 		</div>
-		<div class="grid gap-4 sm:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<label class="space-y-1.5 text-sm font-medium text-slate-700">
 				Domisili target
 				<input value={additional.targetDomicile} maxlength="1000" placeholder="Contoh: Jakarta" oninput={(e) => patchAdditional({ targetDomicile: e.currentTarget.value })} class={inputClass} />
@@ -327,7 +327,7 @@
 					<h3 class="text-sm font-semibold text-slate-800">Pengalaman {index + 1}</h3>
 					<button type="button" aria-label="Hapus pengalaman {index + 1}" onclick={() => patchProfile({ experiences: experiences.filter((_, i) => i !== index) })} class="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={16} /></button>
 				</div>
-				<div class="grid gap-3 sm:grid-cols-2">
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<input value={experience.position} aria-label="Posisi" placeholder="Posisi" maxlength="160" oninput={(e) => patchExperience(index, { position: e.currentTarget.value })} class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
 					<input value={experience.company} aria-label="Perusahaan" placeholder="Perusahaan" maxlength="160" oninput={(e) => patchExperience(index, { company: e.currentTarget.value })} class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
 					<input value={experience.location ?? ''} aria-label="Lokasi pengalaman" placeholder="Lokasi" maxlength="160" oninput={(e) => patchExperience(index, { location: e.currentTarget.value })} class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
@@ -360,7 +360,7 @@
 				<div class="flex justify-end">
 					<button type="button" aria-label="Hapus pendidikan {index + 1}" onclick={() => patchProfile({ educations: educations.filter((_, i) => i !== index) })} class="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={16} /></button>
 				</div>
-				<div class="grid gap-3 sm:grid-cols-2">
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<input value={item.institution} aria-label="Institusi pendidikan" placeholder="Universitas / sekolah" maxlength="200" oninput={(e) => patchEducation(index, { institution: e.currentTarget.value })} class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
 					<input value={item.degree ?? ''} aria-label="Gelar" placeholder="Gelar" maxlength="160" oninput={(e) => patchEducation(index, { degree: e.currentTarget.value })} class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
 					<input value={item.fieldOfStudy ?? ''} aria-label="Bidang studi" placeholder="Bidang studi" maxlength="160" oninput={(e) => patchEducation(index, { fieldOfStudy: e.currentTarget.value })} class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
@@ -386,7 +386,7 @@
 				<div class="flex justify-end">
 					<button type="button" aria-label="Hapus sertifikasi {index + 1}" onclick={() => patchProfile({ certifications: certifications.filter((_, i) => i !== index) })} class="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={16} /></button>
 				</div>
-				<div class="grid gap-3 sm:grid-cols-2">
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<input value={item.name} aria-label="Nama sertifikasi" placeholder="Nama sertifikasi" maxlength="200" oninput={(e) => patchCertification(index, { name: e.currentTarget.value })} class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
 					<input value={item.issuingOrganization ?? ''} aria-label="Organisasi penerbit" placeholder="Organisasi penerbit" maxlength="200" oninput={(e) => patchCertification(index, { issuingOrganization: e.currentTarget.value })} class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
 					<input value={item.issueDate ?? ''} type="date" aria-label="Tanggal terbit" oninput={(e) => patchCertification(index, { issueDate: e.currentTarget.value })} class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
@@ -421,7 +421,7 @@
 					class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
 				/>
 				<input value={project.projectUrl ?? ''} type="url" maxlength="2048" aria-label="Tautan proyek" placeholder="URL proyek (opsional)" oninput={(e) => patchProject(index, { projectUrl: e.currentTarget.value })} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-				<div class="grid gap-3 sm:grid-cols-2">
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<input value={project.startDate ?? ''} type="date" aria-label="Tanggal mulai proyek" oninput={(e) => patchProject(index, { startDate: e.currentTarget.value })} class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
 					<input value={project.endDate ?? ''} type="date" aria-label="Tanggal selesai proyek" oninput={(e) => patchProject(index, { endDate: e.currentTarget.value })} class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
 				</div>
@@ -468,7 +468,7 @@
 			<h2 class="text-lg font-semibold text-slate-950">Gaya CV ATS &amp; Instruksi AI</h2>
 			<p class="mt-1 text-sm text-slate-500">Pilih gaya penulisan CV ATS, lalu tambahkan instruksi khusus jika diperlukan.</p>
 		</div>
-		<div class="grid gap-3 sm:grid-cols-3">
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 			{#each atsStyleOptions as option (option.value)}
 				{@const selected = $onboarding.atsStyle === option.value}
 				<button

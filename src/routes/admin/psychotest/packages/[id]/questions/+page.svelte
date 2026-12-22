@@ -314,7 +314,7 @@
 							</div>
 						</div>
 
-						<ul class="mt-4 grid gap-2 sm:grid-cols-2">
+						<ul class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
 							{#each question.options as option (option.id)}
 								<li
 									class="flex items-start gap-2 rounded-xl border px-3 py-2 text-sm {question.correctKey ===
@@ -403,7 +403,7 @@
 			</div>
 		</div>
 
-		<div class="grid gap-4 sm:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<label class="block space-y-1.5 text-sm font-medium text-slate-700">
 				Kunci jawaban
 				<select

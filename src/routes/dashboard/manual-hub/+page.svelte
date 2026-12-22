@@ -734,7 +734,7 @@
 				{#if bookmarkedOnly}<BookmarkCheck size={13} />{:else}<Bookmark size={13} />{/if}
 				Tersimpan
 			</button>
-			<label class="ml-auto flex items-center gap-1.5 text-[11px] text-slate-500">
+			<label class="ml-auto flex min-w-0 items-center gap-1.5 text-[11px] text-slate-500">
 				Urutkan
 				<select
 					bind:value={sort}
@@ -756,7 +756,7 @@
 		</div>
 
 		{#if advancedOpen}
-			<div class="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+			<div class="mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
 				<label class="space-y-1 text-[11px] font-semibold text-slate-500">
 					Lokasi
 					<input bind:value={location} placeholder="Jakarta" class="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-xs text-slate-800 outline-none focus:border-indigo-300" />
@@ -832,7 +832,7 @@
 	{/if}
 
 	{#if isLoading}
-		<div class="grid gap-4 lg:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 			{#each Array(4) as _}
 				<div class="h-56 animate-pulse rounded-2xl border border-slate-200 bg-white p-5">
 					<div class="h-4 w-2/3 rounded bg-slate-100"></div>
@@ -883,9 +883,9 @@
 			{/if}
 		</div>
 
-		<div class="grid gap-4 lg:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 			{#each jobs as job (job.id)}
-				<article class="relative flex min-h-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
+				<article class="relative flex min-h-0 min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
 					<button
 						type="button"
 						onclick={() => void openJob(job)}
@@ -917,18 +917,18 @@
 						</div>
 
 						<div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-							<span class="inline-flex items-center gap-1"><MapPin size={12} /> {locationLabel(job.location)}</span>
+							<span class="inline-flex min-w-0 items-center gap-1 break-words"><MapPin size={12} class="shrink-0" /> {locationLabel(job.location)}</span>
 							<span class="inline-flex items-center gap-1 font-semibold text-slate-700"><Coins size={12} /> {salaryLabel(job)}</span>
 						</div>
 
 						{#if job.jobDescriptionSummary}
-							<p class="mt-3 line-clamp-2 text-xs leading-5 text-slate-500">{job.jobDescriptionSummary}</p>
+							<p class="mt-3 line-clamp-2 break-words text-xs leading-5 text-slate-500">{job.jobDescriptionSummary}</p>
 						{/if}
 
 						{#if (job.requirements?.skills ?? []).length > 0}
 							<div class="mt-3 flex flex-wrap gap-1">
 								{#each (job.requirements?.skills ?? []).slice(0, 4) as item}
-									<span class="rounded bg-slate-100 px-2 py-0.5 text-[9px] font-medium text-slate-600">{item}</span>
+									<span class="max-w-full truncate rounded bg-slate-100 px-2 py-0.5 text-[9px] font-medium text-slate-600">{item}</span>
 								{/each}
 								{#if (job.requirements?.skills ?? []).length > 4}
 									<span class="px-1 py-0.5 text-[9px] text-slate-400">+{(job.requirements?.skills ?? []).length - 4}</span>
@@ -936,11 +936,11 @@
 							</div>
 						{/if}
 
-						<div class="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3 text-[10px] text-slate-400">
+						<div class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-slate-100 pt-3 text-[10px] text-slate-400">
 							<span>{postedLabel(job.scrapedAt)}</span>
 							<span>·</span>
-							<span>{sourceTypeLabel[job.sourceType as keyof typeof sourceTypeLabel] ?? job.sourceType}</span>
-							<span class="ml-auto font-semibold text-indigo-600">Lihat detail →</span>
+							<span class="min-w-0 truncate">{sourceTypeLabel[job.sourceType as keyof typeof sourceTypeLabel] ?? job.sourceType}</span>
+							<span class="ml-auto shrink-0 font-semibold text-indigo-600">Lihat detail →</span>
 						</div>
 					</button>
 

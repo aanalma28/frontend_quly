@@ -266,7 +266,7 @@
 					</div>
 				{/if}
 
-				<div class="mt-5 grid gap-3 sm:grid-cols-2">
+				<div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<div class="rounded-xl border border-slate-200 bg-white p-4">
 						<p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Tipe kerja</p>
 						<p class="mt-1 text-sm font-semibold text-slate-800">
@@ -370,7 +370,7 @@
 							</div>
 						</div>
 
-						<div class="mt-4 grid gap-3 sm:grid-cols-3">
+						<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
 							<div class="rounded-xl bg-emerald-50/70 p-3">
 								<p class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
 									<CheckCircle2 size={13} /> Kekuatan

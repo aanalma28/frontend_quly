@@ -212,7 +212,7 @@
 					</div>
 				{/if}
 
-				<div class="mt-4 grid gap-3 sm:grid-cols-2">
+				<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
 						<p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Paket saat ini</p>
 						<p class="mt-1 text-sm font-bold text-slate-900">{change.currentPlanName}</p>
@@ -315,7 +315,7 @@
 					{/each}
 				</ul>
 
-				<div class="mt-4 grid gap-2 sm:grid-cols-2">
+				<div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
 					<div class="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-800">
 						<ShieldCheck size={14} /> Kredit tidak hangus
 					</div>

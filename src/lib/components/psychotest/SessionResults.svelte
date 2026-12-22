@@ -323,7 +323,7 @@
 							</div>
 						{/if}
 
-						<div class="grid gap-4 sm:grid-cols-2">
+						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							{#if strengths.length > 0}
 								<div>
 									<h4 class="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
@@ -444,7 +444,7 @@
 				</div>
 			{/if}
 
-			<div class="mt-5 grid gap-4 sm:grid-cols-2">
+			<div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div>
 					<h3 class="flex items-center gap-2 text-sm font-semibold text-slate-900">
 						<CheckCircle2 size={15} class="text-emerald-600" /> Kekuatan

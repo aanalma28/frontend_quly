@@ -531,7 +531,7 @@
 			</button>
 		</div>
 	{:else}
-		<div class="grid gap-4 xl:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
 			{#each packages as pkg (pkg.id)}
 				<article class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/60 p-5 {pkg.isPopular ? 'ring-1 ring-inset ring-indigo-500/40' : ''}">
 					<div class="flex items-start justify-between gap-3">
@@ -679,7 +679,7 @@
 			<Alert type="error" message={formError} />
 		{/if}
 
-		<div class="grid gap-4 sm:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 				Nama paket <span class="text-rose-400">*</span>
 				<input bind:value={formName} maxlength="160" placeholder="Contoh: Pro Plan" class={inputClass} />
@@ -704,7 +704,7 @@
 			/>
 		</label>
 
-		<div class="grid gap-4 sm:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 				Harga (IDR) <span class="text-rose-400">*</span>
 				<input bind:value={formPrice} type="number" min="0" class={inputClass} />
@@ -757,7 +757,7 @@
 				<strong class="text-slate-300">0</strong> pada legacy berarti memakai fallback tier.
 				Nilai negatif tidak diperbolehkan.
 			</p>
-			<div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				<label class="block space-y-1.5 text-xs font-medium text-slate-400">
 					Kuota CV
 					<input bind:value={formCvExtraction} type="number" min="0" class={inputClass} />
@@ -833,7 +833,7 @@
 					{#each formBenefitDetails as detail, index (detail.key)}
 						{@const selectedBenefit = benefitById(detail.benefitId)}
 						<div class="rounded-lg border border-slate-800 bg-slate-900/50 p-2.5">
-							<div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_6rem_auto] sm:items-end">
+							<div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_6rem_auto] sm:items-end">
 								<label class="block space-y-1 text-[10px] font-medium text-slate-400">
 									Benefit
 									<select

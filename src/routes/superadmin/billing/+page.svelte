@@ -613,7 +613,7 @@
 			</button>
 		</div>
 	{:else if overview}
-		<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+		<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 			<KpiCard
 				label="Subscriber Aktif"
 				value={formatNumber(overview.users.activeSubscribers)}
@@ -644,7 +644,7 @@
 			/>
 		</section>
 
-		<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+		<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 			<KpiCard
 				label="Nilai Subscription Aktif"
 				value={formatRupiah(overview.revenue.activeSubscriptionValueIdr)}
@@ -676,7 +676,7 @@
 		</section>
 
 		{#if overview.payments}
-			<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+			<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 				<KpiCard
 					label="Pembayaran Aktual"
 					value={formatRupiah(overview.payments.totalPaidIdr)}
@@ -708,7 +708,7 @@
 			</section>
 		{/if}
 
-		<section class="grid gap-4 lg:grid-cols-3">
+		<section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
 			<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 lg:col-span-2">
 				<div class="flex flex-wrap items-start justify-between gap-3">
 					<div>
@@ -740,7 +740,7 @@
 					{/each}
 				</div>
 
-				<div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+				<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
 					<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
 						<p class="text-[10px] uppercase tracking-wide text-slate-500">Reply rate</p>
 						<p class="mt-1 text-lg font-bold text-cyan-300">
@@ -860,7 +860,7 @@
 					Reset
 				</button>
 			</div>
-			<div class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+			<div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
 				<select
 					value={billingStatusFilter}
 					onchange={(event) => {
@@ -936,7 +936,7 @@
 				{/if}
 			</div>
 
-			<div class="grid gap-4 xl:grid-cols-2">
+			<div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
 				{#each users as item (item.userId)}
 					{@const quota = effectiveEmailQuota(item, packages)}
 					<article class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
@@ -972,7 +972,7 @@
 							</button>
 						</div>
 
-						<div class="mt-3 grid gap-2 sm:grid-cols-2">
+						<div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
 							<div class="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
 								<p class="text-[10px] uppercase tracking-wide text-slate-500">Langganan</p>
 								{#if item.subscription}
@@ -1033,7 +1033,7 @@
 							</div>
 						{/if}
 
-						<div class="mt-2 grid gap-2 sm:grid-cols-2">
+						<div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
 							<div class="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
 								<div class="flex items-center justify-between gap-2">
 									<p class="text-[10px] uppercase tracking-wide text-slate-500">Aplikasi</p>
@@ -1159,7 +1159,7 @@
 				{/if}
 			</div>
 
-			<div class="grid gap-3 sm:grid-cols-2">
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
 					<h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400">Langganan</h3>
 					{#if detail.subscription}
@@ -1243,7 +1243,7 @@
 			{#if detail.benefitQuotas?.length}
 				<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
 					<h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400">Kuota Benefit</h3>
-					<div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+					<div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 						{#each detail.benefitQuotas as benefit}
 							<div class="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
 								<p class="truncate text-[11px] font-semibold text-slate-200" title={benefit.name}>
@@ -1265,7 +1265,7 @@
 				</div>
 			{/if}
 
-			<div class="grid gap-3 sm:grid-cols-2">
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
 					<h3 class="text-xs font-semibold uppercase tracking-wide text-slate-400">Billing</h3>
 					<div class="mt-3 space-y-2 text-xs">
@@ -1456,7 +1456,7 @@
 					<Spinner label="Memuat kuota user" /> Memuat kuota aktual user...
 				</div>
 			{:else}
-				<div class="grid gap-4 sm:grid-cols-2">
+				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 					<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 						Kuota email lamaran
 						<input type="number" min="0" bind:value={quotaMonthlyQuota} class={inputClass} />
@@ -1503,7 +1503,7 @@
 								ATS tidak diubah dari form ini.
 							</p>
 						</div>
-						<div class="mt-3 grid gap-2 sm:grid-cols-2">
+						<div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
 							{#each quotaBenefits as benefit}
 								<div class="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
 									<p class="truncate text-[11px] font-semibold text-slate-200" title={benefit.name}>
@@ -1591,7 +1591,7 @@
 					{/each}
 				</select>
 			</label>
-			<div class="grid gap-4 sm:grid-cols-2">
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<label class="block space-y-1.5 text-sm font-medium text-slate-300">
 					Mulai
 					<input type="date" bind:value={subStartDate} class={inputClass} />

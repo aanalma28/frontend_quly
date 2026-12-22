@@ -21,14 +21,14 @@
 	};
 </script>
 
-<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+<div class="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
 	<div class="flex items-start justify-between gap-3">
-		<p class="text-xs font-medium text-slate-400">{label}</p>
-		<span class="flex size-9 items-center justify-center rounded-lg ring-1 {toneClass[tone]}">
+		<p class="min-w-0 text-xs font-medium text-slate-400">{label}</p>
+		<span class="flex size-9 shrink-0 items-center justify-center rounded-lg ring-1 {toneClass[tone]}">
 			<Icon size={17} />
 		</span>
 	</div>
-	<p class="mt-3 text-2xl font-bold tracking-tight text-white">{value}</p>
+	<p class="mt-3 break-words text-2xl font-bold tracking-tight text-white">{value}</p>
 	{#if hint}
 		<p class="mt-1 text-[11px] text-slate-500">{hint}</p>
 	{/if}

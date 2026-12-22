@@ -71,7 +71,7 @@
 		</span>
 	</div>
 
-	<div class="grid gap-4 lg:grid-cols-2">
+	<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 		<article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
 			<div class="flex items-start justify-between gap-3">
 				<div class="flex items-center gap-3">

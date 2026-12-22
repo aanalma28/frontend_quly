@@ -299,7 +299,7 @@
 		</p>
 	</div>
 
-	<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+	<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 		<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
 			<p class="text-xs font-medium text-slate-400">Total Run</p>
 			<p class="mt-1 text-2xl font-bold text-white">{formatNumber(runs.length)}</p>
@@ -491,7 +491,7 @@
 >
 	{#if selectedRun}
 		<div class="space-y-4">
-			<div class="grid gap-3 sm:grid-cols-3">
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 				<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
 					<p class="text-[10px] uppercase tracking-wide text-slate-500">Status</p>
 					<span
@@ -516,7 +516,7 @@
 				</div>
 			</div>
 
-			<div class="grid gap-3 sm:grid-cols-3">
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 				<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
 					<p class="text-[10px] uppercase tracking-wide text-slate-500">Mulai</p>
 					<p class="mt-1 text-xs text-slate-300">{formatDate(selectedRun.startedAt)}</p>

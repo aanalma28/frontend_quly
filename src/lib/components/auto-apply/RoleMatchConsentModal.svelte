@@ -112,7 +112,7 @@
 			</div>
 
 			{#if matchedSkills.length > 0 || transferableSkills.length > 0 || missingSkills.length > 0}
-				<div class="mt-3 grid gap-2 sm:grid-cols-3">
+				<div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
 					{#if matchedSkills.length > 0}
 						<div class="rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
 							<p class="text-[9px] font-bold uppercase tracking-wide text-emerald-700">Skill cocok</p>

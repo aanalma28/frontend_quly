@@ -189,7 +189,7 @@
 		</a>
 	</header>
 
-	<div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+	<div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
 		<div class="space-y-5">
 			<section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
 				<div class="flex flex-wrap items-start justify-between gap-3">
@@ -304,7 +304,7 @@
 					</p>
 				</div>
 			{:else}
-				<div class="grid gap-3 xl:grid-cols-2">
+				<div class="grid grid-cols-1 gap-3 xl:grid-cols-2">
 					{#each items as job (job.id)}
 						<article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
 							<div class="flex items-start justify-between gap-3">
