@@ -28,7 +28,7 @@
 		{
 			question: 'Bagaimana cara top-up kredit?',
 			answer:
-				'Buka halaman Paket & Kredit, pilih Kredit Kilat, lalu selesaikan pembayaran melalui Midtrans. Kredit akan ditambahkan setelah pembayaran berhasil dikonfirmasi.'
+				'Buka halaman Paket & Kredit, pilih Kredit Kilat, lalu selesaikan pembayaran melalui halaman pembayaran DOIT (QRIS atau metode lain yang tersedia). Kredit akan ditambahkan setelah pembayaran berhasil dikonfirmasi.'
 		},
 		{
 			question: 'Bagaimana jika saya mengalami kendala teknis?',

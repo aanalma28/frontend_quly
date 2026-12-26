@@ -7,7 +7,7 @@
 	title="Kebijakan Privasi"
 	eyebrow="Privacy Policy"
 	description="Quly menghargai privasi kamu. Halaman ini menjelaskan data apa yang kami kumpulkan, bagaimana data digunakan, dan hak-hak yang kamu miliki."
-	updated="19 November 2026"
+	updated="26 Desember 2026"
 	active="privacy"
 >
 	<section class="border-b border-slate-100 py-7 first:pt-4">
@@ -21,6 +21,11 @@
 			<p>
 				Dengan membuat akun atau menggunakan layanan Quly, kamu menyetujui praktik pengolahan
 				data yang dijelaskan dalam kebijakan ini.
+			</p>
+			<p>
+				Quly memproses data pribadi sesuai dengan Undang-Undang Nomor 27 Tahun 2022 tentang
+				Pelindungan Data Pribadi (UU PDP) beserta peraturan pelaksananya, serta ketentuan lain
+				yang berlaku di Indonesia.
 			</p>
 		</div>
 	</section>
@@ -65,6 +70,19 @@
 					psikotes, lamaran yang dibuat, serta riwayat penggunaan kuota dan kredit.
 				</p>
 			</div>
+
+			<div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+				<h3 class="text-sm font-bold text-slate-900">Data transaksi pembayaran</h3>
+				<p class="mt-1.5">
+					Saat kamu membeli paket atau kredit, kami mencatat nomor referensi transaksi, paket
+					yang dibeli, nominal, metode pembayaran, status, dan waktu transaksi. Nama dan alamat
+					email akun dapat diteruskan ke mitra pembayaran untuk membuat tagihan.
+				</p>
+				<p class="mt-2">
+					Pembayaran diselesaikan di halaman mitra pembayaran. Quly tidak menerima maupun
+					menyimpan PIN, kata sandi, data kartu, atau kredensial rekening dan dompet digitalmu.
+				</p>
+			</div>
 		</div>
 	</section>
 
@@ -74,8 +92,9 @@
 			<p>
 				Informasi digunakan hanya untuk fungsi inti Quly, termasuk menyusun profil karier,
 				mencocokkan lowongan, menjalankan otomatisasi lamaran, menyimpan riwayat status
-				lamaran, menghitung penggunaan kuota dan kredit, serta memberikan dukungan dan
-				keamanan akun.
+				lamaran, menghitung penggunaan kuota dan kredit, memproses pembayaran, mencegah dan
+				mendeteksi penipuan, menangani pengaduan, memenuhi kewajiban hukum, serta memberikan
+				dukungan dan keamanan akun.
 			</p>
 			<p>
 				Kami tidak menggunakan data pengguna untuk iklan pihak ketiga, tidak menjual data
@@ -125,19 +144,77 @@
 				internal dibatasi hanya untuk proses yang diperlukan agar fitur layanan dapat berjalan.
 			</p>
 			<p>
-				Kami tidak menjual, menyewakan, atau mempublikasikan data pengguna kepada pihak ketiga.
-				Data hanya dapat dibagikan kepada penyedia layanan yang membantu operasional Quly,
-				seperti penyedia infrastruktur dan pembayaran, dengan kewajiban menjaga kerahasiaan
-				data.
+				Apabila Quly mengetahui atau secara wajar menduga terjadinya insiden keamanan yang
+				berdampak pada data pribadimu, Quly akan segera mengambil langkah penanganan dan
+				pemulihan, serta memberitahukan secara tertulis kepadamu dan lembaga yang berwenang
+				paling lambat 3 x 24 jam sesuai ketentuan UU PDP.
+			</p>
+		</div>
+	</section>
+
+	<section class="border-b border-slate-100 py-7">
+		<h2 class="text-lg font-bold tracking-tight text-slate-950">6. Pembagian Data kepada Pihak Ketiga</h2>
+		<div class="mt-3 space-y-3 text-sm leading-7 text-slate-600">
+			<p>
+				Kami tidak menjual, menyewakan, menukar, atau mempublikasikan data pengguna. Data hanya
+				dibagikan sebatas yang diperlukan kepada pihak berikut, dengan kewajiban menjaga
+				kerahasiaan dan keamanan data:
+			</p>
+			<ul class="list-disc space-y-1.5 pl-5">
+				<li>
+					<strong class="text-slate-800">Mitra pembayaran</strong>, yaitu DOIT yang dikelola oleh
+					PT Jawara Solusi Nusantara dan PT Manjo Teknologi Indonesia selaku Penyedia Jasa
+					Pembayaran berizin Bank Indonesia, untuk memproses transaksi, rekonsiliasi,
+					settlement, deteksi penipuan, dan penanganan pengaduan;
+				</li>
+				<li>
+					<strong class="text-slate-800">Penyedia infrastruktur dan teknologi</strong>, seperti
+					layanan cloud, email, dan penyedia model AI yang membantu fitur analisis CV,
+					pencocokan lowongan, dan penyusunan lamaran;
+				</li>
+				<li>
+					<strong class="text-slate-800">Otoritas yang berwenang</strong>, termasuk Bank
+					Indonesia, Otoritas Jasa Keuangan, atau aparat penegak hukum, apabila diwajibkan oleh
+					peraturan perundang-undangan atau perintah yang sah.
+				</li>
+			</ul>
+			<p>
+				Sebagian penyedia layanan dapat memproses data di server yang berada di luar wilayah
+				Indonesia. Transfer tersebut hanya dilakukan sepanjang diperlukan untuk menjalankan
+				layanan dan dengan memperhatikan ketentuan transfer data pribadi dalam UU PDP.
+			</p>
+		</div>
+	</section>
+
+	<section class="border-b border-slate-100 py-7">
+		<h2 class="text-lg font-bold tracking-tight text-slate-950">7. Penyimpanan &amp; Retensi Data</h2>
+		<div class="mt-3 space-y-3 text-sm leading-7 text-slate-600">
+			<p>
+				Data pribadi disimpan selama akunmu aktif atau selama diperlukan untuk menyediakan
+				layanan. Setelah akun dihapus, data akan dihapus atau dimusnahkan sesuai prosedur yang
+				berlaku.
+			</p>
+			<p>
+				Catatan transaksi pembayaran dapat tetap disimpan selama jangka waktu yang diwajibkan
+				oleh peraturan perundang-undangan, misalnya untuk keperluan perpajakan, audit,
+				penanganan sengketa, serta kewajiban Anti Pencucian Uang dan Pencegahan Pendanaan
+				Terorisme (APU PPT).
 			</p>
 		</div>
 	</section>
 
 	<section class="border-b border-slate-100 py-7">
 		<h2 class="text-lg font-bold tracking-tight text-slate-950">
-			6. Hak Pengguna dan Penghapusan Akses
+			8. Hak Pengguna dan Penghapusan Akses
 		</h2>
 		<div class="mt-3 space-y-3 text-sm leading-7 text-slate-600">
+			<p>
+				Sesuai UU PDP, kamu berhak memperoleh informasi tentang pemrosesan datamu, mengakses
+				dan memperoleh salinan data, memperbarui atau memperbaiki data yang tidak akurat,
+				menarik kembali persetujuan, serta meminta penghapusan data pribadi. Permintaan
+				penghapusan akan diproses sesuai mekanisme dalam UU PDP, dengan pengecualian data yang
+				wajib disimpan berdasarkan hukum.
+			</p>
 			<p>
 				Kamu dapat mencabut akses aplikasi Quly ke akun Google kapan saja melalui halaman
 				keamanan akun Google:
@@ -157,13 +234,26 @@
 			</p>
 			<p>
 				Untuk pertanyaan tentang data pribadi atau permintaan penghapusan data, hubungi tim
-				dukungan Quly melalui kanal bantuan yang tersedia di aplikasi.
+				Quly melalui email
+				<a
+					href="mailto:adminquly51126@gmail.com"
+					class="font-semibold text-indigo-700 underline decoration-indigo-200 underline-offset-2"
+				>
+					adminquly51126@gmail.com
+				</a>
+				atau halaman
+				<a
+					href="/support"
+					class="font-semibold text-indigo-700 underline decoration-indigo-200 underline-offset-2"
+				>
+					Bantuan
+				</a>.
 			</p>
 		</div>
 	</section>
 
 	<section class="py-7 last:pb-4">
-		<h2 class="text-lg font-bold tracking-tight text-slate-950">7. Perubahan Kebijakan</h2>
+		<h2 class="text-lg font-bold tracking-tight text-slate-950">9. Perubahan Kebijakan</h2>
 		<p class="mt-3 text-sm leading-7 text-slate-600">
 			Quly dapat memperbarui Kebijakan Privasi ini dari waktu ke waktu. Versi terbaru akan
 			ditampilkan di halaman ini beserta tanggal pembaruannya.
